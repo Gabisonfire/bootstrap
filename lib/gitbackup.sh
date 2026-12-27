@@ -15,9 +15,7 @@ ensure_git_repo() {
   fi
 }
 
-git_backup() {
-  ensure_git_repo
-  assert_git_tree_clean
+git_commit_push() {
   git -C "$BOOTSTRAP_ROOT" add -A
   if git -C "$BOOTSTRAP_ROOT" diff --cached --quiet; then
     log "Git backup: nothing new to commit"
@@ -31,6 +29,12 @@ git_backup() {
   else
     warn "no git remote configured"
   fi
+}
+
+git_backup() {
+  ensure_git_repo
+  assert_git_tree_clean
+  git_commit_push
 }
 
 install_timer() {

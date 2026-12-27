@@ -58,6 +58,7 @@ write_repo_checksums() {
 }
 
 verify_repo_checksums() {
+  local mode="${1:-strict}"
   need_cmd python3
   need_cmd git
   init_checksum_path
@@ -65,6 +66,10 @@ verify_repo_checksums() {
   log "Verifying repository checksums"
   verify_stow_tree
   local count
-  count="$(python3 "$BOOTSTRAP_LIB/checksum.py" verify)" || die "repository checksum verification failed"
+  if [[ "$mode" == "strict" ]]; then
+    count="$(python3 "$BOOTSTRAP_LIB/checksum.py" verify-strict)" || die "repository checksum verification failed"
+  else
+    count="$(python3 "$BOOTSTRAP_LIB/checksum.py" verify)" || die "repository checksum verification failed"
+  fi
   log "Repository checksums match ($count files)"
 }

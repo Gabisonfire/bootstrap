@@ -31,15 +31,20 @@ run_backup() {
   fi
   run_drop_backup "$do_cold"
 
+  if [[ "$do_git" == "1" ]]; then
+    ensure_git_repo
+    assert_git_tree_clean
+  fi
+
   if [[ "$skip_checksum" == "1" ]]; then
     log "Skipping repository checksums"
   else
     write_repo_checksums
-    verify_repo_checksums
+    verify_repo_checksums strict
   fi
 
   if [[ "$do_git" == "1" ]]; then
-    git_backup
+    git_commit_push
   fi
   log "Backup finished for profile $PROFILE"
 }

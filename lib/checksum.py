@@ -24,6 +24,10 @@ def git_paths(root: Path) -> list[str]:
     return sorted(p for p in paths if p != "CHECKSUMS")
 
 
+def hash_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def hash_path(root: Path, rel: str) -> str:
     path = root / rel
     digest = hashlib.sha256()
@@ -36,6 +40,26 @@ def hash_path(root: Path, rel: str) -> str:
                 digest.update(chunk)
         return digest.hexdigest()
     raise FileNotFoundError(rel)
+
+
+def git_head_hash(root: Path, rel: str) -> str | None:
+    listed = subprocess.run(
+        ["git", "-C", str(root), "ls-tree", "-z", "HEAD", "--", rel],
+        capture_output=True,
+    )
+    if listed.returncode != 0 or not listed.stdout:
+        return None
+    entry = listed.stdout.split(b"\0", 1)[0].decode()
+    mode = entry.split(" ", 1)[0]
+    blob = subprocess.run(
+        ["git", "-C", str(root), "cat-file", "-p", f"HEAD:{rel}"],
+        capture_output=True,
+    )
+    if blob.returncode != 0:
+        return None
+    if mode == "120000":
+        return hash_bytes(b"symlink:" + blob.stdout)
+    return hash_bytes(blob.stdout)
 
 
 def write_checksums(root: Path) -> int:
@@ -66,7 +90,7 @@ def read_checksums(path: Path) -> dict[str, str]:
     return entries
 
 
-def verify_checksums(root: Path) -> int:
+def verify_checksums(root: Path, allow_local_mods: bool = True) -> int:
     checksum_file = root / "CHECKSUMS"
     if not checksum_file.is_file():
         print("missing CHECKSUMS", file=sys.stderr)
@@ -81,9 +105,14 @@ def verify_checksums(root: Path) -> int:
             print(f"checksum missing: {rel}", file=sys.stderr)
             failed = 1
             continue
-        if actual != digest:
-            print(f"checksum mismatch: {rel}", file=sys.stderr)
-            failed = 1
+        if actual == digest:
+            continue
+        head = git_head_hash(root, rel) if allow_local_mods else None
+        if head == digest:
+            print(f"warning: locally modified: {rel}", file=sys.stderr)
+            continue
+        print(f"checksum mismatch: {rel}", file=sys.stderr)
+        failed = 1
     for rel in sorted(actual_paths - set(expected)):
         print(f"file not listed in CHECKSUMS: {rel}", file=sys.stderr)
         failed = 1
@@ -94,13 +123,13 @@ def verify_checksums(root: Path) -> int:
 
 
 def main() -> int:
-    if len(sys.argv) != 2 or sys.argv[1] not in {"write", "verify"}:
-        print("usage: checksum.py write|verify", file=sys.stderr)
+    if len(sys.argv) != 2 or sys.argv[1] not in {"write", "verify", "verify-strict"}:
+        print("usage: checksum.py write|verify|verify-strict", file=sys.stderr)
         return 2
     root = repo_root()
     if sys.argv[1] == "write":
         return write_checksums(root)
-    return verify_checksums(root)
+    return verify_checksums(root, allow_local_mods=(sys.argv[1] == "verify"))
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ run_install() {
   if [[ "$skip_checksum" == "1" ]]; then
     log "Skipping repository checksum verification"
   else
-    verify_repo_checksums
+    verify_repo_checksums pull
   fi
 
   log "Installing profile $PROFILE on $BOOTSTRAP_HOST"

@@ -17,7 +17,7 @@ System settings are small and go into this git repo:
 - `fstab`, hostname, locale, sshd, SDDM, GRUB, mkinitcpio, enabled systemd units, user crontab
 - Explicit pacman packages and AUR/foreign packages, plus curated needed lists for install
 - Folders listed in `profile.conf`
-- User symlinks, rewritten as a GNU Stow tree under `profiles/<name>/stow`. Backup writes `CHECKSUMS` for every repo file and verifies it; clone and install run the same check.
+- User symlinks, rewritten as a GNU Stow tree under `profiles/<name>/stow`. Backup writes `CHECKSUMS` for every repo file and verifies it; clone and install run the same check. If Cursor rewrites the stowed `settings.json` after a pull, verify warns and still accepts the pulled git content.
 - Home extras: shell dotfiles, look-and-feel, custom `~/.local/bin` scripts
 - oh-my-zsh, installed into `~/.oh-my-zsh` when the saved `.zshrc` uses it
 - Thunar, installed and set as the default file manager, with `Meta+E` bound to Thunar and the Dolphin `Meta+E` shortcut removed
@@ -81,7 +81,7 @@ cd ~/Documents/bootstrap
 
 1. Install Arch (or EndeavourOS) with KDE Plasma, a user, NetworkManager, and sudo.
 2. Install `git`, clone this repo to `~/Documents/bootstrap`.
-3. Run `./bootstrap verify --profile home`. Stow package folders hold dotfiles, so `ls` looks empty unless you use `ls -A`. Verify checks `CHECKSUMS` and that those package files are present. Pass `--skip-checksum` to bypass that check.
+3. Run `./bootstrap verify --profile home`. Stow package folders hold dotfiles, so `ls` looks empty unless you use `ls -A`. Verify checks `CHECKSUMS` and that those package files are present. A local Cursor rewrite of the stowed `settings.json` is reported as a warning when the pulled git file still matches. Pass `--skip-checksum` to bypass that check.
 4. Run `./bootstrap install --profile home`. Install also clones oh-my-zsh, sets the login shell to `zsh` when the saved `.zshrc` needs it, installs Thunar, and sets Thunar as the default file manager. Pass `--skip-checksum` to install without verifying `CHECKSUMS`.
 5. Confirm the saved `/mnt` mounts and enter `~/.secure` when prompted so cold storage can mount.
 6. Re-login so the new `zsh` login shell and Plasma settings take effect.

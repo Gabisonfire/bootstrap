@@ -75,7 +75,7 @@ case "$cmd" in
     if [[ "$SKIP_CHECKSUM" == "1" ]]; then
       log "Skipping repository checksum verification"
     else
-      verify_repo_checksums
+      verify_repo_checksums pull
     fi
     ;;
   stow)
