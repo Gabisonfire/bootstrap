@@ -366,6 +366,7 @@ sysfsutils
 systemsettings
 talosctl-bin
 texinfo
+thefuck
 thunar-archive-plugin
 thunar-media-tags-plugin
 thunar-volman

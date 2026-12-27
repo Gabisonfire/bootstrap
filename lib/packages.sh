@@ -15,7 +15,7 @@ init_package_paths() {
   NEEDED_AUR="$PROFILE_PKGS/needed-aur.txt"
 }
 
-backup_packages() {
+refresh_package_inventory() {
   need_cmd pacman
   init_package_paths
   log "Saving package inventory"
@@ -30,6 +30,10 @@ backup_packages() {
   LC_ALL=C pacman -Qqe > "$PROFILE_PKGS/explicit.txt"
   log "Native packages: $(wc -l < "$PROFILE_PKGS/pacman-native.txt")"
   log "Foreign/AUR packages: $(wc -l < "$PROFILE_PKGS/pacman-foreign.txt")"
+}
+
+backup_packages() {
+  refresh_package_inventory
   write_package_report
   apply_package_review
 }
@@ -430,6 +434,7 @@ run_packages_command() {
   init_package_paths
   case "$sub" in
     report|review)
+      refresh_package_inventory
       write_package_report
       package_status
       log "Edit the decision column in $PACKAGE_REVIEW_FILE (yes/y/keep or no/n/drop). Blank stays included. The next backup rebuilds the needed lists."

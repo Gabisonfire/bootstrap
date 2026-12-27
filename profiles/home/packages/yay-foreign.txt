@@ -64,11 +64,13 @@ piavpn-bin
 pince
 protontricks-git
 protonup-qt
+ps3dec-git
 pyprland
 qrookie-vrp
 recomplauncher-bin
 reflector-simple
 reiserfsprogs
+rpcs3-bin
 simple-mtpfs
 simplescreenrecorder
 streamcontroller

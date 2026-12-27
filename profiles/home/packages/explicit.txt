@@ -390,6 +390,7 @@ pptpclient
 print-manager
 protontricks-git
 protonup-qt
+ps3dec-git
 pv
 pwgen
 pyprland
@@ -427,6 +428,7 @@ remmina
 ristretto
 rofi
 rp-pppoe
+rpcs3-bin
 rpi-imager
 rsync
 rtkit

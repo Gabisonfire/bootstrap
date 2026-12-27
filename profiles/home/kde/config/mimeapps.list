@@ -96,6 +96,7 @@ x-scheme-handler/sgnl=signal-desktop.desktop;signal.desktop;
 x-scheme-handler/signalcaptcha=signal-desktop.desktop;signal.desktop;
 image/gif=com.google.Chrome.desktop;
 x-scheme-handler/recomplauncher=recomplauncher-handler.desktop;
+x-scheme-handler/discord-424004941485572097=discord-424004941485572097.desktop
 
 [Default Applications]
 application/gzip=org.kde.ark.desktop;
@@ -185,3 +186,4 @@ x-scheme-handler/sgnl=signal-desktop.desktop
 x-scheme-handler/signalcaptcha=signal-desktop.desktop
 x-scheme-handler/unityhub=unityhub.desktop
 x-scheme-handler/recomplauncher=recomplauncher-handler.desktop
+x-scheme-handler/discord-424004941485572097=discord-424004941485572097.desktop
