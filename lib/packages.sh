@@ -32,10 +32,52 @@ refresh_package_inventory() {
   log "Foreign/AUR packages: $(wc -l < "$PROFILE_PKGS/pacman-foreign.txt")"
 }
 
+list_review_packages() {
+  init_package_paths
+  [[ -f "$PACKAGE_REVIEW_FILE" ]] || return 0
+  awk -F'\t' 'NR>1 && $1 != "" { print $1 }' "$PACKAGE_REVIEW_FILE"
+}
+
+notify_new_review_packages() {
+  local added="$1"
+  local count preview extra body
+  init_package_paths
+  count="$(printf '%s\n' "$added" | grep -cve '^$' || true)"
+  [[ "$count" -gt 0 ]] || return 0
+  preview="$(printf '%s\n' "$added" | awk 'NF { names[++n]=$0 } END {
+    limit = (n < 5 ? n : 5)
+    for (i = 1; i <= limit; i++) {
+      printf "%s%s", names[i], (i < limit ? ", " : "")
+    }
+  }')"
+  extra=""
+  if [[ "$count" -gt 5 ]]; then
+    extra=" and $((count - 5)) more"
+  fi
+  if [[ "$count" -eq 1 ]]; then
+    body="Backup added 1 package to review: ${preview}${extra}. Edit $PACKAGE_REVIEW_FILE"
+  else
+    body="Backup added ${count} packages to review: ${preview}${extra}. Edit $PACKAGE_REVIEW_FILE"
+  fi
+  log "$body"
+  notify_desktop "Package review" "$body"
+}
+
 backup_packages() {
+  local before after added
+  init_package_paths
+  before="$(mktemp)"
+  after="$(mktemp)"
+  list_review_packages > "$before"
   refresh_package_inventory
   write_package_report
   apply_package_review
+  list_review_packages > "$after"
+  added="$(comm -13 <(LC_ALL=C sort -u "$before") <(LC_ALL=C sort -u "$after") || true)"
+  rm -f "$before" "$after"
+  if [[ -n "$added" ]]; then
+    notify_new_review_packages "$added"
+  fi
 }
 
 decision_is_drop() {

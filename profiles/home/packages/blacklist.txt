@@ -175,8 +175,6 @@ kscreen
 kscreenlocker
 ksshaskpass
 ksystemstats
-kubectl
-kubectx
 kvantum
 kwallet-pam
 kwayland-integration
@@ -460,6 +458,5 @@ yabridge
 yabridgectl
 yad
 yakuake
-yay
 yelp
 zvvonlinetv

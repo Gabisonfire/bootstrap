@@ -109,6 +109,8 @@ Generate the review list with:
 
 The next `backup` or `packages report` moves approved packages onto `profiles/<name>/packages/whitelist.txt` and dropped packages onto `blacklist.txt`, hides both from later reviews, and rewrites the needed lists. Remove a name from those lists if you want that package back in the review. `packages apply` does the needed-list rebuild without a full backup.
 
+When a backup adds packages to `review.tsv`, it sends a desktop notification listing the new names.
+
 ## Cold storage layout
 
 ```
@@ -126,4 +128,4 @@ The next `backup` or `packages report` moves approved packages onto `profiles/<n
 ./bootstrap backup --git --cold
 ```
 
-It needs the NAS mounted and git SSH access. Linger is enabled when possible so the timer can run off-session.
+It needs the NAS mounted and git SSH access. Linger is enabled when possible so the timer can run off-session. If that backup adds packages to review, it sends a desktop notification.

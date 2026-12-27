@@ -13,6 +13,21 @@ die()  { printf 'error: %s\n' "$*" >&2; exit 1; }
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
+notify_desktop() {
+  local title="$1"
+  local body="$2"
+  local bus="/run/user/$(id -u)/bus"
+  if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" && -S "$bus" ]]; then
+    export DBUS_SESSION_BUS_ADDRESS="unix:path=$bus"
+  fi
+  if have notify-send; then
+    notify-send --app-name="Bootstrap" --urgency=normal "$title" "$body" \
+      || warn "desktop notification failed"
+  else
+    warn "notify-send is missing; $title: $body"
+  fi
+}
+
 need_cmd() {
   have "$1" || die "missing command: $1"
 }

@@ -64,6 +64,8 @@ hwdetect
 iperf3
 joy2key
 jq
+kubectl
+kubectx
 linux
 linux-firmware
 linux-headers
@@ -119,4 +121,5 @@ vulkan-radeon
 wget
 xfsprogs
 xournalpp
+yay
 zsh
