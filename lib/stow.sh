@@ -151,7 +151,8 @@ scan_symlinks() {
     done
     if [[ -d "$BOOTSTRAP_HOME/.oh-my-zsh/custom" ]]; then
       mkdir -p "$PROFILE_STOW/shell/.oh-my-zsh"
-      rsync -a --exclude '.git/' "$BOOTSTRAP_HOME/.oh-my-zsh/custom"/ "$PROFILE_STOW/shell/.oh-my-zsh/custom"/
+      rsync -a --exclude '.git/' --exclude '*.bootstrap-bak' \
+        "$BOOTSTRAP_HOME/.oh-my-zsh/custom"/ "$PROFILE_STOW/shell/.oh-my-zsh/custom"/
     fi
   fi
 
@@ -181,7 +182,7 @@ apply_stow_package() {
   if [[ "$live" == "1" ]]; then
     adopt_live_targets "$pkg"
   fi
-  stow -d "$PROFILE_STOW" -t "$BOOTSTRAP_HOME" -R "$pkg"
+  stow -d "$PROFILE_STOW" -t "$BOOTSTRAP_HOME" --ignore='\.bootstrap-bak$' -R "$pkg"
 }
 
 apply_stow() {
@@ -209,6 +210,7 @@ adopt_live_targets() {
   local src rel live
   while IFS= read -r -d '' src; do
     rel="${src#"$PROFILE_STOW/$pkg"/}"
+    [[ "$rel" == *.bootstrap-bak ]] && continue
     live="$BOOTSTRAP_HOME/$rel"
     # Leave theme-internal and systemd-wants links alone.
     if same_dir_internal_link "$live"; then

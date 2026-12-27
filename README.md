@@ -19,6 +19,7 @@ System settings are small and go into this git repo:
 - Folders listed in `profile.conf`
 - User symlinks, rewritten as a GNU Stow tree under `profiles/<name>/stow`
 - Home extras: shell dotfiles, look-and-feel, custom `~/.local/bin` scripts
+- oh-my-zsh, installed into `~/.oh-my-zsh` when the saved `.zshrc` uses it
 - Cursor / VS Code settings, keybindings, and snippets in the `editors` stow package
 
 Git repos owned by you are not copied. Their remotes go in `profiles/<name>/data/git-repos.txt` and install clones them.
@@ -71,9 +72,9 @@ cd ~/Documents/bootstrap
 
 1. Install Arch (or EndeavourOS) with KDE Plasma, a user, NetworkManager, and sudo.
 2. Install `git`, clone this private repo to `~/Documents/bootstrap`.
-3. Run `./bootstrap install --profile home`.
+3. Run `./bootstrap install --profile home`. Install also clones oh-my-zsh and sets the login shell to `zsh` when the saved `.zshrc` needs it.
 4. Confirm the saved `/mnt` mounts and enter `~/.secure` when prompted so cold storage can mount.
-5. Re-login so Plasma loads the restored session.
+5. Re-login so the new `zsh` login shell and Plasma settings take effect.
 
 Work installs use `--profile work` and skip cold storage.
 

@@ -141,6 +141,46 @@ backup_extras() {
   has_extra localbin && backup_localbin
 }
 
+install_oh_my_zsh() {
+  local dest="$BOOTSTRAP_HOME/.oh-my-zsh"
+  local zshrc="$PROFILE_STOW/shell/.zshrc"
+
+  [[ -f "$zshrc" ]] || return 0
+  grep -q 'oh-my-zsh' "$zshrc" || return 0
+
+  if [[ -f "$dest/oh-my-zsh.sh" ]]; then
+    log "oh-my-zsh already present at $dest"
+    return 0
+  fi
+
+  need_cmd git
+  log "Installing oh-my-zsh"
+  rm -rf "$dest"
+  git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$dest"
+}
+
+set_login_shell() {
+  local zshrc="$PROFILE_STOW/shell/.zshrc"
+  local zsh_bin current
+
+  [[ -f "$zshrc" ]] || return 0
+  need_cmd zsh
+  zsh_bin="$(command -v zsh)"
+  current="$(getent passwd "$BOOTSTRAP_USER" | cut -d: -f7)"
+
+  if [[ "$current" == "$zsh_bin" ]]; then
+    log "Login shell already $zsh_bin"
+    return 0
+  fi
+
+  if ! grep -qx "$zsh_bin" /etc/shells; then
+    die "$zsh_bin is not listed in /etc/shells"
+  fi
+
+  log "Changing login shell from $current to $zsh_bin"
+  sudo_cmd chsh -s "$zsh_bin" "$BOOTSTRAP_USER"
+}
+
 restore_extras() {
   has_extra look && restore_look
   has_extra editors && restore_editors

@@ -14,12 +14,11 @@ run_install() {
   restore_bulk_assets
   restore_extras
   restore_or_prompt_secrets
+  install_oh_my_zsh
+  set_login_shell
 
-  if have stow; then
-    apply_stow 1
-  else
-    warn "stow missing; skip symlink restore"
-  fi
+  need_cmd stow
+  apply_stow 1
 
   if confirm "Enable the daily git/cold backup timer?"; then
     install_timer
