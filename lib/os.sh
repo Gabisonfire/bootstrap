@@ -93,22 +93,79 @@ fstab_needs_secure() {
   grep -Eq 'credentials=.*\.secure|credentials=/home/.*/\.secure' "$fstab"
 }
 
-prompt_fstab_and_secure() {
-  log "Storage setup: fstab and ~/.secure first"
-  if [[ -f "$PROFILE_OS/etc/fstab" ]]; then
-    diff -u /etc/fstab "$PROFILE_OS/etc/fstab" || true
-    if confirm "Replace /etc/fstab with the saved copy?"; then
-      sudo_cmd cp -a /etc/fstab "/etc/fstab.bak.$(date +%Y%m%d%H%M%S)"
-      sudo_cmd cp "$PROFILE_OS/etc/fstab" /etc/fstab
-    fi
+saved_mnt_fstab_lines() {
+  local src="$1"
+  awk '
+    /^[[:space:]]*#/ { next }
+    NF < 2 { next }
+    $2 ~ /^\/mnt(\/|$)/ { print }
+  ' "$src"
+}
+
+fstab_has_mountpoint() {
+  local fstab="$1"
+  local mountpoint="$2"
+  awk -v mp="$mountpoint" '
+    /^[[:space:]]*#/ { next }
+    NF >= 2 && $2 == mp { found=1 }
+    END { exit found ? 0 : 1 }
+  ' "$fstab"
+}
+
+merge_saved_mnt_mounts() {
+  local saved="$PROFILE_OS/etc/fstab"
+  local line mountpoint
+  local added=0
+  local tmp
+
+  [[ -f "$saved" ]] || return 0
+  tmp="$(mktemp)"
+  cat /etc/fstab > "$tmp"
+  if [[ -s "$tmp" && "$(tail -c1 "$tmp" | wc -l)" -eq 0 ]]; then
+    printf '\n' >> "$tmp"
   fi
+
+  log "Saved /mnt mounts to add:"
+  while IFS= read -r line; do
+    [[ -n "$line" ]] || continue
+    mountpoint="$(awk '{print $2}' <<< "$line")"
+    if fstab_has_mountpoint /etc/fstab "$mountpoint"; then
+      log "Already present: $mountpoint"
+      continue
+    fi
+    printf '  %s\n' "$line"
+    printf '%s\n' "$line" >> "$tmp"
+    added=1
+  done < <(saved_mnt_fstab_lines "$saved")
+
+  if [[ "$added" -eq 0 ]]; then
+    rm -f "$tmp"
+    log "No new /mnt mounts to add"
+    return 0
+  fi
+
+  if confirm "Add these /mnt mounts to /etc/fstab?"; then
+    sudo_cmd cp -a /etc/fstab "/etc/fstab.bak.$(date +%Y%m%d%H%M%S)"
+    sudo_cmd cp "$tmp" /etc/fstab
+    log "Added saved /mnt mounts to /etc/fstab"
+  fi
+  rm -f "$tmp"
+}
+
+prompt_fstab_and_secure() {
+  log "Storage setup: add saved /mnt mounts and ~/.secure first"
+  merge_saved_mnt_mounts
 
   if fstab_needs_secure /etc/fstab || fstab_needs_secure "$PROFILE_OS/etc/fstab"; then
     write_cifs_credentials
   fi
 
   if cold_enabled; then
-    sudo_cmd mkdir -p /mnt/hot /mnt/cold /mnt/warm /mnt/extra /mnt/steam
+    local mountpoint
+    while IFS= read -r mountpoint; do
+      [[ -n "$mountpoint" ]] || continue
+      sudo_cmd mkdir -p "$mountpoint"
+    done < <(saved_mnt_fstab_lines "$PROFILE_OS/etc/fstab" | awk '{print $2}')
     sudo_cmd mount -a || warn "mount -a reported errors; check credentials and network"
   else
     log "Profile $PROFILE does not use cold storage"

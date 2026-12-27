@@ -33,7 +33,7 @@ Put anything you want kept in `~/Documents/_backup`. The backup job compresses t
 
 The git tree never stores private keys, `~/.secure`, kube/aws/gnupg material, or other credentials.
 
-Install asks for `/etc/fstab` and `~/.secure` first so mounts can come up.
+Install keeps the fresh `/` and `/boot/efi` entries, then asks before adding the saved `/mnt` mounts and `~/.secure` so storage can come up.
 
 If local or cold secret storage is available after that, SSH keys and kube/aws/gnupg are restored from it. If storage is missing, install prompts for those secrets instead.
 
@@ -72,7 +72,7 @@ cd ~/Documents/bootstrap
 1. Install Arch (or EndeavourOS) with KDE Plasma, a user, NetworkManager, and sudo.
 2. Install `git`, clone this private repo to `~/Documents/bootstrap`.
 3. Run `./bootstrap install --profile home`.
-4. Enter fstab confirmation and `~/.secure` when prompted so cold storage can mount.
+4. Confirm the saved `/mnt` mounts and enter `~/.secure` when prompted so cold storage can mount.
 5. Re-login so Plasma loads the restored session.
 
 Work installs use `--profile work` and skip cold storage.
