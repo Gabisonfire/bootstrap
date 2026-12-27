@@ -1,0 +1,7 @@
+#!/usr/bin/env xdg-open
+[Desktop Entry]
+Exec=python ~/Documents/movescreen.py left
+Name=movemonitor_l
+StartupNotify=false
+Type=Application
+X-KDE-GlobalAccel-CommandShortcut=true

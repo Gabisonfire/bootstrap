@@ -30,6 +30,9 @@ run_backup() {
   fi
   run_drop_backup "$do_cold"
 
+  write_repo_checksums
+  verify_repo_checksums
+
   if [[ "$do_git" == "1" ]]; then
     git_backup
   fi

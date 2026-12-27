@@ -1,0 +1,7 @@
+#!/usr/bin/env xdg-open
+[Desktop Entry]
+Exec=flameshot gui
+Name=screenshot
+StartupNotify=false
+Type=Application
+X-KDE-GlobalAccel-CommandShortcut=true

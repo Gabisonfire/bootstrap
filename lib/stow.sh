@@ -42,9 +42,10 @@ copy_into_stow() {
   mkdir -p "$(dirname "$dest")"
   if [[ -d "$src" && ! -L "$src" ]]; then
     mkdir -p "$dest"
-    rsync -rltD --delete --no-owner --no-group \
+    rsync -rltDL --delete --no-owner --no-group \
       --exclude '.git/' \
       --exclude '.cache/' \
+      --exclude '*.bootstrap-bak' \
       "$src"/ "$dest"/
   else
     cp -aL "$src" "$dest"
@@ -151,7 +152,7 @@ scan_symlinks() {
     done
     if [[ -d "$BOOTSTRAP_HOME/.oh-my-zsh/custom" ]]; then
       mkdir -p "$PROFILE_STOW/shell/.oh-my-zsh"
-      rsync -a --exclude '.git/' --exclude '*.bootstrap-bak' \
+      rsync -rltL --delete --exclude '.git/' --exclude '*.bootstrap-bak' \
         "$BOOTSTRAP_HOME/.oh-my-zsh/custom"/ "$PROFILE_STOW/shell/.oh-my-zsh/custom"/
     fi
   fi
@@ -167,7 +168,27 @@ scan_symlinks() {
   fi
 
   sort -u "$PROFILE_STOW/MANIFEST" -o "$PROFILE_STOW/MANIFEST"
+  materialize_stow_tree
   log "Stow manifest entries: $(wc -l < "$PROFILE_STOW/MANIFEST")"
+}
+
+# Stow packages must contain real files. Live conversion leaves home links
+# pointing at this tree; copying those links back would make a clone unusable.
+materialize_stow_tree() {
+  local link real tmp
+  [[ -d "$PROFILE_STOW" ]] || return 0
+  while IFS= read -r -d '' link; do
+    real="$(readlink -f "$link" 2>/dev/null || true)"
+    if [[ -n "$real" && -f "$real" && "$real" != "$link" ]]; then
+      tmp="$(mktemp)"
+      cp -a "$real" "$tmp"
+      rm -f "$link"
+      mv "$tmp" "$link"
+      continue
+    fi
+    warn "removing unresolved stow symlink: ${link#"$PROFILE_STOW"/} -> $(readlink "$link")"
+    rm -f "$link"
+  done < <(find "$PROFILE_STOW" -type l -print0)
 }
 
 stow_packages() {

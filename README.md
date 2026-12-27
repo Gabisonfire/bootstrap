@@ -13,13 +13,14 @@ The hostname map is `machines.conf`.
 
 System settings are small and go into this git repo:
 
-- KDE Plasma / KWin / GTK settings
+- KDE Plasma / KWin / GTK settings, including `kglobalshortcutsrc`, custom command shortcuts in `~/.local/share/kglobalaccel`, and any home scripts those shortcuts run
 - `fstab`, hostname, locale, sshd, SDDM, GRUB, mkinitcpio, enabled systemd units, user crontab
 - Explicit pacman packages and AUR/foreign packages, plus curated needed lists for install
 - Folders listed in `profile.conf`
-- User symlinks, rewritten as a GNU Stow tree under `profiles/<name>/stow`
+- User symlinks, rewritten as a GNU Stow tree under `profiles/<name>/stow`. Backup writes `CHECKSUMS` for every repo file and verifies it; clone and install run the same check.
 - Home extras: shell dotfiles, look-and-feel, custom `~/.local/bin` scripts
 - oh-my-zsh, installed into `~/.oh-my-zsh` when the saved `.zshrc` uses it
+- Thunar, installed and set as the default file manager
 - Cursor / VS Code settings, keybindings, and snippets in the `editors` stow package
 
 Git repos owned by you are not copied. Their remotes go in `profiles/<name>/data/git-repos.txt` and install clones them.
@@ -61,6 +62,9 @@ cd ~/Documents/bootstrap
 # Generate the package review list, then mark drops in review.tsv
 ./bootstrap packages report --profile home
 
+# After clone, confirm the repo is complete
+./bootstrap verify --profile home
+
 # Fresh OS (Arch + KDE already installed)
 ./bootstrap install --profile home
 
@@ -71,10 +75,11 @@ cd ~/Documents/bootstrap
 ## From-scratch outline
 
 1. Install Arch (or EndeavourOS) with KDE Plasma, a user, NetworkManager, and sudo.
-2. Install `git`, clone this private repo to `~/Documents/bootstrap`.
-3. Run `./bootstrap install --profile home`. Install also clones oh-my-zsh and sets the login shell to `zsh` when the saved `.zshrc` needs it.
-4. Confirm the saved `/mnt` mounts and enter `~/.secure` when prompted so cold storage can mount.
-5. Re-login so the new `zsh` login shell and Plasma settings take effect.
+2. Install `git`, clone this repo to `~/Documents/bootstrap`.
+3. Run `./bootstrap verify --profile home`. Stow package folders hold dotfiles, so `ls` looks empty unless you use `ls -A`. Verify checks `CHECKSUMS` and that those package files are present.
+4. Run `./bootstrap install --profile home`. Install also clones oh-my-zsh, sets the login shell to `zsh` when the saved `.zshrc` needs it, installs Thunar, and sets Thunar as the default file manager.
+5. Confirm the saved `/mnt` mounts and enter `~/.secure` when prompted so cold storage can mount.
+6. Re-login so the new `zsh` login shell and Plasma settings take effect.
 
 Work installs use `--profile work` and skip cold storage.
 

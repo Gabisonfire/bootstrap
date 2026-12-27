@@ -33,6 +33,8 @@ profiles/*/data/look/share-icons/
 **/.cache/
 **/GPUCache/
 **/Code Cache/
+**/__pycache__/
+**/*.pyc
 
 # OS copies that are regenerated
 profiles/*/os/machine-id

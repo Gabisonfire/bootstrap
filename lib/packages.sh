@@ -456,7 +456,7 @@ install_packages() {
   fi
 
   log "Installing bootstrap tools"
-  sudo_cmd pacman -S --needed --noconfirm git rsync zstd stow openssh
+  sudo_cmd pacman -S --needed --noconfirm git rsync zstd stow openssh thunar xdg-utils
 
   if [[ -s "$native" ]]; then
     log "Installing needed native packages"
@@ -476,4 +476,6 @@ install_packages() {
     log "Installing needed AUR packages"
     yay -S --needed --noconfirm - < "$foreign" || warn "some AUR packages failed"
   fi
+
+  pacman -Q thunar >/dev/null 2>&1 || die "thunar failed to install"
 }

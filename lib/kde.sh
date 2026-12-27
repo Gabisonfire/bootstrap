@@ -53,6 +53,7 @@ KDE_SHARE_DIRS=(
   kwin
   konsole
   kxmlgui5
+  kglobalaccel
   aurorae
   color-schemes
   plasma_icons
@@ -84,6 +85,41 @@ backup_kde() {
   if [[ -f "$BOOTSTRAP_HOME/.config/konsave/conf.yaml" ]]; then
     copy_file "$BOOTSTRAP_HOME/.config/konsave/conf.yaml" "$PROFILE_KDE/konsave-conf.yaml"
   fi
+
+  backup_kglobalaccel_commands
+}
+
+# Custom Plasma shortcuts launch commands from ~/.local/share/kglobalaccel.
+# Copy any home files those commands run, such as helper scripts.
+backup_kglobalaccel_commands() {
+  local src="$BOOTSTRAP_HOME/.local/share/kglobalaccel"
+  local dest="$PROFILE_KDE/shortcut-commands"
+  rm -rf "$dest"
+  [[ -d "$src" ]] || return 0
+
+  local desktop exec_line token path rel
+  shopt -s nullglob
+  for desktop in "$src"/*.desktop; do
+    exec_line="$(awk -F= '/^Exec=/{sub(/^Exec=/,""); print; exit}' "$desktop")"
+    [[ -n "$exec_line" ]] || continue
+    exec_line="${exec_line//\$HOME/$BOOTSTRAP_HOME}"
+    exec_line="${exec_line//\~/$BOOTSTRAP_HOME}"
+    for token in $exec_line; do
+      path="$token"
+      [[ "$path" == "$BOOTSTRAP_HOME"/* ]] || continue
+      [[ -f "$path" ]] || continue
+      rel="${path#"$BOOTSTRAP_HOME"/}"
+      copy_file "$path" "$dest/$rel"
+    done
+  done
+  shopt -u nullglob
+}
+
+restore_kglobalaccel_commands() {
+  local src="$PROFILE_KDE/shortcut-commands"
+  [[ -d "$src" ]] || return 0
+  log "Restoring files used by custom KDE shortcuts"
+  rsync -a "$src"/ "$BOOTSTRAP_HOME"/
 }
 
 restore_kde() {
@@ -98,5 +134,19 @@ restore_kde() {
   if [[ -d "$src_share" ]]; then
     rsync -a "$src_share"/ "$BOOTSTRAP_HOME/.local/share"/
   fi
+  restore_kglobalaccel_commands
   warn "Log out and back in (or reboot) so Plasma reloads the restored settings."
+}
+
+set_default_file_manager() {
+  need_cmd thunar
+  need_cmd xdg-mime
+  [[ -f /usr/share/applications/thunar.desktop ]] || die "thunar.desktop is missing"
+  log "Setting Thunar as the default file manager"
+  mkdir -p "$BOOTSTRAP_HOME/.config"
+  xdg-mime default thunar.desktop inode/directory
+  xdg-mime default thunar.desktop application/x-wayland-gnome-saved-search || true
+  local current
+  current="$(xdg-mime query default inode/directory)"
+  [[ "$current" == "thunar.desktop" ]] || die "default file manager is $current, expected thunar.desktop"
 }

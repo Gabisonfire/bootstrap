@@ -1,0 +1,7 @@
+#!/usr/bin/env xdg-open
+[Desktop Entry]
+Exec=terminator
+Name=terminator
+StartupNotify=false
+Type=Application
+X-KDE-GlobalAccel-CommandShortcut=true

@@ -9,9 +9,7 @@ endeavouros-theming
 eos-hooks
 eos-packagelist
 joy2key
-ps3dec-git
 recomplauncher-bin
-rpcs3-bin
 simplescreenrecorder
 unityhub
 vkbasalt

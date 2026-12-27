@@ -1,0 +1,7 @@
+#!/usr/bin/env xdg-open
+[Desktop Entry]
+Exec=thunar
+Name=thunar
+StartupNotify=false
+Type=Application
+X-KDE-GlobalAccel-CommandShortcut=true

@@ -4,12 +4,14 @@
 run_install() {
   require_user
   [[ -d "$PROFILE_DIR" ]] || die "profile data missing: $PROFILE_DIR"
+  verify_repo_checksums
 
   log "Installing profile $PROFILE on $BOOTSTRAP_HOST"
   install_packages
   prompt_fstab_and_secure
   restore_os
   restore_kde
+  set_default_file_manager
   restore_folders
   restore_bulk_assets
   restore_extras
