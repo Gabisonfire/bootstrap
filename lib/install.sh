@@ -17,6 +17,7 @@ run_install() {
   restore_os
   restore_kde
   set_default_file_manager
+  set_thunar_shortcut
   restore_folders
   restore_bulk_assets
   restore_extras

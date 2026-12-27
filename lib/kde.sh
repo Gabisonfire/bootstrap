@@ -202,3 +202,93 @@ set_default_file_manager() {
   grep -q '^inode/directory=thunar.desktop' "$BOOTSTRAP_HOME/.config/mimeapps.list" \
     || die "failed to set Thunar as the default file manager"
 }
+
+set_thunar_shortcut() {
+  local desktop_id="{73c9109a-156e-4fa7-b83a-2f18c9ea43a8}.desktop"
+  local desktop_dir="$BOOTSTRAP_HOME/.local/share/kglobalaccel"
+  local shortcut_file="$BOOTSTRAP_HOME/.config/kglobalshortcutsrc"
+  need_cmd python3
+  log "Setting Meta+E to Thunar and removing the Dolphin shortcut"
+  mkdir -p "$desktop_dir" "$BOOTSTRAP_HOME/.config"
+  cat > "$desktop_dir/$desktop_id" <<'EOF'
+[Desktop Entry]
+Exec=thunar
+Name=thunar
+StartupNotify=false
+Type=Application
+X-KDE-GlobalAccel-CommandShortcut=true
+EOF
+  chmod 700 "$desktop_dir/$desktop_id"
+  python3 - "$shortcut_file" "$desktop_id" <<'PY'
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+thunar_id = sys.argv[2]
+thunar_section = f"[services][{thunar_id}]"
+dolphin_sections = {
+    "[services][org.kde.dolphin.desktop]",
+    "[org.kde.dolphin.desktop]",
+    "[dolphin]",
+}
+text = path.read_text(encoding="utf-8") if path.exists() else ""
+lines = text.splitlines()
+out = []
+current = None
+seen_thunar = False
+seen_dolphin = False
+
+def strip_meta_e(value: str) -> str:
+    parts = value.split(",")
+    cleaned = []
+    for i, part in enumerate(parts):
+        keys = [key for key in part.split("\t") if key and key != "Meta+E"]
+        if i == 0 and not keys:
+            cleaned.append("none")
+        elif keys:
+            cleaned.append("\t".join(keys))
+        elif i == 0:
+            cleaned.append("none")
+        else:
+            cleaned.append(part if part != "Meta+E" else "none")
+    return ",".join(cleaned)
+
+for line in lines:
+    stripped = line.strip()
+    if stripped.startswith("[") and stripped.endswith("]"):
+        current = stripped
+        if current == thunar_section:
+            seen_thunar = True
+        if current in dolphin_sections:
+            seen_dolphin = True
+        out.append(line)
+        continue
+    if current == thunar_section and stripped.startswith("_launch="):
+        out.append("_launch=Meta+E")
+        continue
+    if current in dolphin_sections and stripped.startswith("_launch="):
+        out.append("_launch=none")
+        continue
+    if current != thunar_section and "=" in line and "Meta+E" in line:
+        key, value = line.split("=", 1)
+        out.append(f"{key}={strip_meta_e(value)}")
+        continue
+    out.append(line)
+
+if not seen_dolphin:
+    if out and out[-1] != "":
+        out.append("")
+    out.append("[services][org.kde.dolphin.desktop]")
+    out.append("_launch=none")
+if not seen_thunar:
+    if out and out[-1] != "":
+        out.append("")
+    out.append(thunar_section)
+    out.append("_launch=Meta+E")
+
+path.write_text("\n".join(out) + "\n", encoding="utf-8")
+PY
+  if have qdbus6; then
+    qdbus6 org.kde.kglobalaccel /kglobalaccel reparseConfiguration >/dev/null 2>&1 || true
+  fi
+}

@@ -20,7 +20,7 @@ System settings are small and go into this git repo:
 - User symlinks, rewritten as a GNU Stow tree under `profiles/<name>/stow`. Backup writes `CHECKSUMS` for every repo file and verifies it; clone and install run the same check.
 - Home extras: shell dotfiles, look-and-feel, custom `~/.local/bin` scripts
 - oh-my-zsh, installed into `~/.oh-my-zsh` when the saved `.zshrc` uses it
-- Thunar, installed and set as the default file manager
+- Thunar, installed and set as the default file manager, with `Meta+E` bound to Thunar and the Dolphin `Meta+E` shortcut removed
 - Cursor / VS Code settings, keybindings, and snippets in the `editors` stow package
 - Visual Studio Code (`visual-studio-code-bin`), installed with the other needed AUR packages
 

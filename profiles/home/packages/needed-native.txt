@@ -42,6 +42,7 @@ efibootmgr
 efitools
 firefox
 flameshot
+gameconqueror
 gamemode
 gawk
 gcc

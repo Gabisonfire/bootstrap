@@ -69,7 +69,6 @@ fontforge
 freetuxtv
 fsarchiver
 galculator
-gameconqueror
 gamescope
 garcon
 gdm

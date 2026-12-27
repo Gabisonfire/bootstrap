@@ -52,6 +52,7 @@ eos-hooks
 eos-packagelist
 firefox
 flameshot
+gameconqueror
 gamemode
 gawk
 gcc
