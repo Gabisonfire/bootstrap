@@ -138,15 +138,67 @@ restore_kde() {
   warn "Log out and back in (or reboot) so Plasma reloads the restored settings."
 }
 
+set_mime_default() {
+  local desktop="$1"
+  local mime="$2"
+  local file="$BOOTSTRAP_HOME/.config/mimeapps.list"
+  mkdir -p "$BOOTSTRAP_HOME/.config"
+  python3 - "$file" "$desktop" "$mime" <<'PY'
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+desktop = sys.argv[2]
+mime = sys.argv[3]
+text = path.read_text(encoding="utf-8") if path.exists() else ""
+lines = text.splitlines()
+sections = {"[Default Applications]": False, "[Added Associations]": False}
+out = []
+current = None
+seen = {key: False for key in sections}
+
+def flush_missing(section_name):
+    if section_name in sections and not sections[section_name]:
+        out.append(f"{mime}={desktop}")
+        sections[section_name] = True
+
+for line in lines:
+    stripped = line.strip()
+    if stripped.startswith("[") and stripped.endswith("]"):
+        flush_missing(current)
+        current = stripped
+        if current in seen:
+            seen[current] = True
+        out.append(line)
+        continue
+    if current in sections and stripped.startswith(f"{mime}="):
+        out.append(f"{mime}={desktop}")
+        sections[current] = True
+        continue
+    out.append(line)
+
+flush_missing(current)
+for section_name, present in seen.items():
+    if not present:
+        if out and out[-1] != "":
+            out.append("")
+        out.append(section_name)
+        out.append(f"{mime}={desktop}")
+
+path.write_text("\n".join(out) + "\n", encoding="utf-8")
+PY
+}
+
 set_default_file_manager() {
   need_cmd thunar
-  need_cmd xdg-mime
+  need_cmd python3
   [[ -f /usr/share/applications/thunar.desktop ]] || die "thunar.desktop is missing"
   log "Setting Thunar as the default file manager"
-  mkdir -p "$BOOTSTRAP_HOME/.config"
-  xdg-mime default thunar.desktop inode/directory
-  xdg-mime default thunar.desktop application/x-wayland-gnome-saved-search || true
-  local current
-  current="$(xdg-mime query default inode/directory)"
-  [[ "$current" == "thunar.desktop" ]] || die "default file manager is $current, expected thunar.desktop"
+  set_mime_default thunar.desktop inode/directory
+  set_mime_default thunar.desktop application/x-wayland-gnome-saved-search
+  if have qtpaths || have qtpaths6; then
+    xdg-mime default thunar.desktop inode/directory >/dev/null 2>&1 || true
+  fi
+  grep -q '^inode/directory=thunar.desktop' "$BOOTSTRAP_HOME/.config/mimeapps.list" \
+    || die "failed to set Thunar as the default file manager"
 }

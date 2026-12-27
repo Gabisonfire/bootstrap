@@ -131,7 +131,8 @@ sync_bulk_cold() {
 
 latest_bulk_archive() {
   local dir="$1"
-  ls -1t "$dir"/bulk-*.tar.zst 2>/dev/null | head -n1
+  [[ -d "$dir" ]] || return 0
+  ls -1t "$dir"/bulk-*.tar.zst 2>/dev/null | head -n1 || true
 }
 
 restore_bulk_assets() {
