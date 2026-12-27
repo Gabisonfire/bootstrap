@@ -68,6 +68,10 @@ cd ~/Documents/bootstrap
 # Fresh OS (Arch + KDE already installed)
 ./bootstrap install --profile home
 
+# Skip checksum write/verify when needed
+./bootstrap backup --profile home --skip-checksum
+./bootstrap install --profile home --skip-checksum
+
 # Daily timer
 ./bootstrap timer --profile home
 ```
@@ -76,8 +80,8 @@ cd ~/Documents/bootstrap
 
 1. Install Arch (or EndeavourOS) with KDE Plasma, a user, NetworkManager, and sudo.
 2. Install `git`, clone this repo to `~/Documents/bootstrap`.
-3. Run `./bootstrap verify --profile home`. Stow package folders hold dotfiles, so `ls` looks empty unless you use `ls -A`. Verify checks `CHECKSUMS` and that those package files are present.
-4. Run `./bootstrap install --profile home`. Install also clones oh-my-zsh, sets the login shell to `zsh` when the saved `.zshrc` needs it, installs Thunar, and sets Thunar as the default file manager.
+3. Run `./bootstrap verify --profile home`. Stow package folders hold dotfiles, so `ls` looks empty unless you use `ls -A`. Verify checks `CHECKSUMS` and that those package files are present. Pass `--skip-checksum` to bypass that check.
+4. Run `./bootstrap install --profile home`. Install also clones oh-my-zsh, sets the login shell to `zsh` when the saved `.zshrc` needs it, installs Thunar, and sets Thunar as the default file manager. Pass `--skip-checksum` to install without verifying `CHECKSUMS`.
 5. Confirm the saved `/mnt` mounts and enter `~/.secure` when prompted so cold storage can mount.
 6. Re-login so the new `zsh` login shell and Plasma settings take effect.
 

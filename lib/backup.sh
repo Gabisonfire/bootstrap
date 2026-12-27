@@ -5,6 +5,7 @@ run_backup() {
   local do_git="${1:-0}"
   local do_cold="${2:-0}"
   local do_live_stow="${3:-0}"
+  local skip_checksum="${4:-0}"
 
   require_user
   ensure_dirs
@@ -30,8 +31,12 @@ run_backup() {
   fi
   run_drop_backup "$do_cold"
 
-  write_repo_checksums
-  verify_repo_checksums
+  if [[ "$skip_checksum" == "1" ]]; then
+    log "Skipping repository checksums"
+  else
+    write_repo_checksums
+    verify_repo_checksums
+  fi
 
   if [[ "$do_git" == "1" ]]; then
     git_backup

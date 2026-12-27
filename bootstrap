@@ -21,9 +21,9 @@ source "$ROOT/lib/install.sh"
 usage() {
   cat <<'EOF'
 Usage:
-  bootstrap backup  [--profile home|work] [--git] [--cold] [--live-stow]
-  bootstrap install [--profile home|work]
-  bootstrap verify  [--profile home|work]
+  bootstrap backup  [--profile home|work] [--git] [--cold] [--live-stow] [--skip-checksum]
+  bootstrap install [--profile home|work] [--skip-checksum]
+  bootstrap verify  [--profile home|work] [--skip-checksum]
   bootstrap stow    [--profile home|work] [--live]
   bootstrap packages [report|review|apply|status] [--profile home|work]
   bootstrap timer   [--profile home|work]
@@ -41,6 +41,7 @@ PROFILE_ARG=""
 DO_GIT=0
 DO_COLD=0
 DO_LIVE=0
+SKIP_CHECKSUM=0
 PACKAGES_SUB="status"
 
 if [[ "$cmd" == "packages" && $# -gt 0 && "$1" != --* ]]; then
@@ -54,6 +55,7 @@ while [[ $# -gt 0 ]]; do
     --git) DO_GIT=1; shift ;;
     --cold) DO_COLD=1; shift ;;
     --live|--live-stow) DO_LIVE=1; shift ;;
+    --skip-checksum) SKIP_CHECKSUM=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown argument: $1" ;;
   esac
@@ -62,15 +64,19 @@ done
 case "$cmd" in
   backup)
     load_profile "$PROFILE_ARG"
-    run_backup "$DO_GIT" "$DO_COLD" "$DO_LIVE"
+    run_backup "$DO_GIT" "$DO_COLD" "$DO_LIVE" "$SKIP_CHECKSUM"
     ;;
   install)
     load_profile "$PROFILE_ARG"
-    run_install
+    run_install "$SKIP_CHECKSUM"
     ;;
   verify)
     load_profile "$PROFILE_ARG"
-    verify_repo_checksums
+    if [[ "$SKIP_CHECKSUM" == "1" ]]; then
+      log "Skipping repository checksum verification"
+    else
+      verify_repo_checksums
+    fi
     ;;
   stow)
     load_profile "$PROFILE_ARG"

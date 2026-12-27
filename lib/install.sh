@@ -2,9 +2,14 @@
 # Restore a profile onto a fresh Arch + KDE install.
 
 run_install() {
+  local skip_checksum="${1:-0}"
   require_user
   [[ -d "$PROFILE_DIR" ]] || die "profile data missing: $PROFILE_DIR"
-  verify_repo_checksums
+  if [[ "$skip_checksum" == "1" ]]; then
+    log "Skipping repository checksum verification"
+  else
+    verify_repo_checksums
+  fi
 
   log "Installing profile $PROFILE on $BOOTSTRAP_HOST"
   install_packages
