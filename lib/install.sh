@@ -31,5 +31,5 @@ run_install() {
     install_timer
   fi
 
-  log "Install finished. Reboot or re-login to load Plasma settings."
+  log "Install finished. Login shell is $(login_shell_path). Log out and back in to start zsh and reload Plasma settings."
 }

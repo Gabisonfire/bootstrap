@@ -22,6 +22,7 @@ System settings are small and go into this git repo:
 - oh-my-zsh, installed into `~/.oh-my-zsh` when the saved `.zshrc` uses it
 - Thunar, installed and set as the default file manager
 - Cursor / VS Code settings, keybindings, and snippets in the `editors` stow package
+- Visual Studio Code (`visual-studio-code-bin`), installed with the other needed AUR packages
 
 Git repos owned by you are not copied. Their remotes go in `profiles/<name>/data/git-repos.txt` and install clones them.
 

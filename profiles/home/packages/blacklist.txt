@@ -397,7 +397,6 @@ video2x
 video2x-debug
 video2x-qt6
 virtualbox
-visual-studio-code-bin
 vpnc
 vulkan-amdgpu-pro
 wallust

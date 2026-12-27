@@ -12,4 +12,5 @@ joy2key
 recomplauncher-bin
 simplescreenrecorder
 unityhub
+visual-studio-code-bin
 vkbasalt

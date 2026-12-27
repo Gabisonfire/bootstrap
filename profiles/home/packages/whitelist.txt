@@ -110,6 +110,7 @@ thunar
 tmux
 unityhub
 vim
+visual-studio-code-bin
 vkbasalt
 vlc
 vlc-plugin-ffmpeg

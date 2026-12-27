@@ -456,7 +456,7 @@ install_packages() {
   fi
 
   log "Installing bootstrap tools"
-  sudo_cmd pacman -S --needed --noconfirm git rsync zstd stow openssh thunar xdg-utils python
+  sudo_cmd pacman -S --needed --noconfirm git rsync zstd stow openssh thunar xdg-utils python zsh
 
   if [[ -s "$native" ]]; then
     log "Installing needed native packages"
@@ -478,4 +478,5 @@ install_packages() {
   fi
 
   pacman -Q thunar >/dev/null 2>&1 || die "thunar failed to install"
+  pacman -Q visual-studio-code-bin >/dev/null 2>&1 || die "visual-studio-code-bin failed to install"
 }

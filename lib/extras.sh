@@ -159,26 +159,43 @@ install_oh_my_zsh() {
   git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$dest"
 }
 
+login_shell_path() {
+  getent passwd "$BOOTSTRAP_USER" | cut -d: -f7
+}
+
 set_login_shell() {
   local zshrc="$PROFILE_STOW/shell/.zshrc"
   local zsh_bin current
 
   [[ -f "$zshrc" ]] || return 0
   need_cmd zsh
-  zsh_bin="$(command -v zsh)"
-  current="$(getent passwd "$BOOTSTRAP_USER" | cut -d: -f7)"
+  need_cmd chsh
+  zsh_bin="$(readlink -f "$(command -v zsh)")"
+  current="$(login_shell_path)"
 
-  if [[ "$current" == "$zsh_bin" ]]; then
+  if [[ "$(readlink -f "$current" 2>/dev/null || printf '%s' "$current")" == "$zsh_bin" ]]; then
     log "Login shell already $zsh_bin"
     return 0
   fi
 
-  if ! grep -qx "$zsh_bin" /etc/shells; then
-    die "$zsh_bin is not listed in /etc/shells"
+  local shell_entry="$zsh_bin"
+  if ! grep -qx "$shell_entry" /etc/shells; then
+    if grep -qx /usr/bin/zsh /etc/shells; then
+      shell_entry=/usr/bin/zsh
+    elif grep -qx /bin/zsh /etc/shells; then
+      shell_entry=/bin/zsh
+    else
+      die "$zsh_bin is not listed in /etc/shells"
+    fi
   fi
 
-  log "Changing login shell from $current to $zsh_bin"
-  sudo_cmd chsh -s "$zsh_bin" "$BOOTSTRAP_USER"
+  log "Changing login shell from $current to $shell_entry"
+  sudo_cmd chsh -s "$shell_entry" "$BOOTSTRAP_USER"
+  current="$(login_shell_path)"
+  if [[ "$(readlink -f "$current" 2>/dev/null || printf '%s' "$current")" != "$zsh_bin" ]]; then
+    die "login shell is still $current after chsh"
+  fi
+  log "Login shell is now $current. Log out and back in; this terminal stays on the old shell until then."
 }
 
 restore_extras() {
