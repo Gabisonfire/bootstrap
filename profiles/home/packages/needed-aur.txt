@@ -14,3 +14,4 @@ simplescreenrecorder
 unityhub
 visual-studio-code-bin
 vkbasalt
+yay

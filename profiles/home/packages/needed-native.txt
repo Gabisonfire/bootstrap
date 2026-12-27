@@ -53,6 +53,8 @@ htop
 hwdetect
 iperf3
 jq
+kubectl
+kubectx
 linux
 linux-firmware
 linux-headers

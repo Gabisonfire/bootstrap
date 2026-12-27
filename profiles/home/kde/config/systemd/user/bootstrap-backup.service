@@ -6,4 +6,5 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 Nice=10
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/bus
 ExecStart=%h/Documents/bootstrap/bootstrap backup --git --cold
