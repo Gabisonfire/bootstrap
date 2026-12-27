@@ -1,0 +1,7 @@
+[user]
+	email = gab.despres@gmail.com
+	name = Gabisonfire
+[credential]
+	helper = /usr/lib/git-core/git-credential-libsecret
+[init]
+	defaultBranch = main

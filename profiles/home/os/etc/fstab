@@ -1,0 +1,19 @@
+# /etc/fstab: static file system information.
+#
+# Use 'blkid' to print the universally unique identifier for a device; this may
+# be used with UUID= as a more robust way to name devices that works even if
+# disks are added and removed. See fstab(5).
+#
+# <file system>             <mount point>  <type>  <options>  <dump>  <pass>
+UUID=7DC0-64C0                            /boot/efi      vfat    defaults,noatime 0 2
+UUID=d0899544-8666-4f5c-b65a-fb07723fc32e /              ext4    defaults,noatime 0 1
+#//192.168.0.170/Z /mnt/data cifs credentials=/root/.secure,file_mode=0777,dir_mode=0777,sec=ntlmssp,vers=1.0,iocharset=utf8,mfsymlinks,nofail 0 0
+#//192.168.0.170/X /mnt/movies cifs credentials=/root/.secure,file_mode=0777,dir_mode=0777,sec=ntlmssp,vers=1.0,iocharset=utf8,mfsymlinks,nofail 0 0
+#192.168.0.170:/mnt/hot /mnt/hot nfs defaults,nofail 0 0
+#192.168.0.170:/mnt/cold /mnt/cold nfs defaults,nofail 0 0
+//192.168.0.170/hot /mnt/hot cifs credentials=/home/gabisonfire/.secure,cache=none,file_mode=0777,dir_mode=0777,defaults,nofail,_netdev,noperm 0 0
+//192.168.0.170/cold /mnt/cold cifs credentials=/home/gabisonfire/.secure,cache=none,defaults,nofail,_netdev,noperm 0 0
+//192.168.0.88/warm /mnt/warm cifs credentials=/home/gabisonfire/.secure,cache=none,defaults,nofail,_netdev,noperm 0 0
+#//192.168.0.170/cold/backups /mnt/backups cifs credentials=/home/gabisonfire/.secure,defaults,nofail,_netdev 0 0
+UUID=75d4f43b-3559-4882-81d0-90474cc73f88 /mnt/extra xfs defaults,nofail 0 2
+UUID=ea95e91a-5993-4c9d-852c-ad31296d8ccb /mnt/steam xfs defaults,nofail 0 2

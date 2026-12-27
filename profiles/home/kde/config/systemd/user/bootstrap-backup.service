@@ -1,0 +1,9 @@
+[Unit]
+Description=Bootstrap desktop backup (git + cold storage)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Nice=10
+ExecStart=%h/Documents/bootstrap/bootstrap backup --git --cold

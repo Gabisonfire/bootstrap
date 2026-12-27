@@ -1,0 +1,1 @@
+../../Documents/bootstrap/profiles/home/stow/shell/.oh-my-zsh/custom/example.zsh

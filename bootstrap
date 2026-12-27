@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Desktop bootstrap: backup, install, stow, timer.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck disable=SC1091
+source "$ROOT/lib/common.sh"
+source "$ROOT/lib/secrets.sh"
+source "$ROOT/lib/packages.sh"
+source "$ROOT/lib/kde.sh"
+source "$ROOT/lib/os.sh"
+source "$ROOT/lib/stow.sh"
+source "$ROOT/lib/extras.sh"
+source "$ROOT/lib/folders.sh"
+source "$ROOT/lib/cold.sh"
+source "$ROOT/lib/gitbackup.sh"
+source "$ROOT/lib/backup.sh"
+source "$ROOT/lib/install.sh"
+
+usage() {
+  cat <<'EOF'
+Usage:
+  bootstrap backup  [--profile home|work] [--git] [--cold] [--live-stow]
+  bootstrap install [--profile home|work]
+  bootstrap stow    [--profile home|work] [--live]
+  bootstrap packages [report|review|apply|status] [--profile home|work]
+  bootstrap timer   [--profile home|work]
+  bootstrap status  [--profile home|work]
+
+Profiles live in profiles/<name>/profile.conf.
+The machine hostname selects the default profile via machines.conf.
+EOF
+}
+
+cmd="${1:-}"
+shift || true
+
+PROFILE_ARG=""
+DO_GIT=0
+DO_COLD=0
+DO_LIVE=0
+PACKAGES_SUB="status"
+
+if [[ "$cmd" == "packages" && $# -gt 0 && "$1" != --* ]]; then
+  PACKAGES_SUB="$1"
+  shift
+fi
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --profile) PROFILE_ARG="${2:-}"; shift 2 ;;
+    --git) DO_GIT=1; shift ;;
+    --cold) DO_COLD=1; shift ;;
+    --live|--live-stow) DO_LIVE=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) die "unknown argument: $1" ;;
+  esac
+done
+
+case "$cmd" in
+  backup)
+    load_profile "$PROFILE_ARG"
+    run_backup "$DO_GIT" "$DO_COLD" "$DO_LIVE"
+    ;;
+  install)
+    load_profile "$PROFILE_ARG"
+    run_install
+    ;;
+  stow)
+    load_profile "$PROFILE_ARG"
+    ensure_dirs
+    if [[ "$DO_LIVE" == "1" ]]; then
+      convert_live_stow
+    else
+      scan_symlinks
+      log "Stow tree written to $PROFILE_STOW (live home unchanged)"
+    fi
+    ;;
+  packages)
+    load_profile "$PROFILE_ARG"
+    ensure_dirs
+    run_packages_command "$PACKAGES_SUB"
+    ;;
+  timer)
+    load_profile "$PROFILE_ARG"
+    install_timer
+    ;;
+  status)
+    load_profile "$PROFILE_ARG"
+    printf 'profile: %s\n' "$PROFILE"
+    printf 'host:    %s\n' "$BOOTSTRAP_HOST"
+    printf 'root:    %s\n' "$BOOTSTRAP_ROOT"
+    printf 'drop:    %s\n' "$DROP_BACKUP"
+    if cold_enabled; then
+      printf 'cold:    %s\n' "$COLD_ROOT/_backup"
+      printf 'bulk:    %s\n' "$COLD_ROOT/$BOOTSTRAP_HOST/$PROFILE/bulk/archives"
+    else
+      printf 'cold:    disabled for profile %s\n' "$PROFILE"
+    fi
+    printf 'remote:  %s\n' "${GIT_REMOTE:-none}"
+    if [[ -f "$PROFILE_PKGS/pacman-native.txt" ]]; then
+      printf 'native:  %s packages\n' "$(wc -l < "$PROFILE_PKGS/pacman-native.txt")"
+    fi
+    systemctl --user status bootstrap-backup.timer --no-pager || true
+    ;;
+  ""|-h|--help)
+    usage
+    ;;
+  *)
+    usage
+    die "unknown command: $cmd"
+    ;;
+esac

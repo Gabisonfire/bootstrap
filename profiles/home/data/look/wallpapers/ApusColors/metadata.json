@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "gicalucejo@gmail.com",
+                "Name": "jomada"
+            }
+        ],
+        "Id": "ApusColors",
+        "License": "CC-BY-SA-4.0",
+        "Version": "1.5.2",
+        "Name": "Apus Colors",
+         "Name[x-test]": "xxApus Colorsxx"
+    }
+}

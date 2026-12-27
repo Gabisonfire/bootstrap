@@ -1,0 +1,26 @@
+[FileDialogSize]
+2 screens: Height=720
+2 screens: Width=1720
+DP-2 HDMI-0 DP-0 Height 3440x1440 DP-2=778
+DP-2 HDMI-0 DP-0 Width 3440x1440 DP-2=1304
+
+[MainWindow]
+1920x1080 screen: Window-Maximized=true
+2 screens: Window-Maximized=true
+3 screens: Height=700
+3 screens: Width=1020
+3 screens: Window-Maximized=true
+3 screens: XPosition=3770
+3 screens: YPosition=501
+DP-0 DP-2 HDMI-0=DP-2
+DP-2 HDMI-0 DP-0=DP-2
+DP-2 HDMI-0 DP-0 Height 3440x1440 DP-2=1355
+DP-2 HDMI-0 DP-0 Width 3440x1440 DP-2=3440
+DP-2 HDMI-0 DP-0 Window-Maximized 2560x1440 DP-2=true
+DP-2 HDMI-0 DP-0 Window-Maximized 2560x1440 HDMI-0=true
+DP-2 HDMI-0 DP-0 Window-Maximized 3440x1440 DP-2=true
+DP-2 HDMI-0 DP-0 XPosition 3440x1440 DP-2=1210
+DP-2 HDMI-0 DP-0 YPosition 3440x1440 DP-2=358
+HDMI-0 DP-0 Window-Maximized 1080x1920 DP-0=true
+MenuBar=Disabled
+State=AAAA/wAAAAD9AAAAAAAADXAAAAVMAAAABAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAWAG0AYQBpAG4AVABvAG8AbABCAGEAcgAAAAAA/////wAAAAAAAAAA

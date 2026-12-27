@@ -1,0 +1,81 @@
+[Desktop Entry]
+GenericName=Audio Recorder
+Categories=GNOME;AudioVideo;Recorder
+Exec=audio-recorder --show-window=1
+Icon=audio-recorder
+StartupNotify=true
+Terminal=false
+Type=Application
+X-GNOME-Autostart-enabled=true
+Keywords=Audio;Sound;Mic;Recorder;
+Name=Audio Recorder
+Name[de]=Audio Recorder
+Name[en_GB]=Audio Recorder
+Name[en_US]=Audio Recorder
+Name[es]=Audio Recorder
+Name[fi_FI]=Audio Recorder
+Name[fr]=Audio Recorder
+Name[hr]=Audio Recorder
+Name[hu]=Audio Recorder
+Name[it]=Audio Recorder
+Name[nb_NO]=Audio Recorder
+Name[pl]=Audio Recorder
+Name[pt]=Audio Recorder
+Name[pt_BR]=Audio Recorder
+Name[ru]=Audio Recorder
+Name[sk]=Audio Recorder
+Name[sr]=Audio Recorder
+Name[tr]=Audio Recorder
+Name[uk]=Audio Recorder
+Name[vi]=Audio Recorder
+Comment=Easy-to-use audio recording tool
+Comment[de]=Easy-to-use audio recording tool
+Comment[en_GB]=Easy-to-use audio recording tool
+Comment[en_US]=Easy-to-use audio recording tool
+Comment[es]=Easy-to-use audio recording tool
+Comment[fi_FI]=Easy-to-use audio recording tool
+Comment[fr]=Easy-to-use audio recording tool
+Comment[hr]=Easy-to-use audio recording tool
+Comment[hu]=Easy-to-use audio recording tool
+Comment[it]=Easy-to-use audio recording tool
+Comment[nb_NO]=Easy-to-use audio recording tool
+Comment[pl]=Easy-to-use audio recording tool
+Comment[pt]=Easy-to-use audio recording tool
+Comment[pt_BR]=Easy-to-use audio recording tool
+Comment[ru]=Easy-to-use audio recording tool
+Comment[sk]=Easy-to-use audio recording tool
+Comment[sr]=Easy-to-use audio recording tool
+Comment[tr]=Easy-to-use audio recording tool
+Comment[uk]=Easy-to-use audio recording tool
+Comment[vi]=Easy-to-use audio recording tool
+Actions=StartRecording;StopRecording;PauseRecording;ShowWindow
+Hidden=true
+
+[Desktop Action StartRecording]
+Name=Start
+Name[fi_FI]=Start
+Name[nb_NO]=Start
+Exec=audio-recorder --command=start
+OnlyShowIn=Unity;GNOME;
+
+[Desktop Action StopRecording]
+Name=Stop
+Name[fi_FI]=Stop
+Name[nb_NO]=Stop
+Exec=audio-recorder --command=stop
+OnlyShowIn=Unity;GNOME;
+
+[Desktop Action PauseRecording]
+Name=Pause
+Name[fi_FI]=Pause
+Name[nb_NO]=Pause
+Exec=audio-recorder --command=pause
+OnlyShowIn=Unity;GNOME;
+
+[Desktop Action ShowWindow]
+Name=Show window
+Name[fi_FI]=Show window
+Name[nb_NO]=Show window
+Exec=audio-recorder --command=show
+OnlyShowIn=Unity;GNOME;
+

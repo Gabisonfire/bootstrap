@@ -1,0 +1,52 @@
+[
+    {
+        "enabled": true,
+        "id": "f8f7f48ae73e84039c18b07b678f0012",
+        "metadata": {
+            "fullname": "xrandr-Samsung Electric Company-Odyssey G95NC-HNTX801908",
+            "name": "DP-1"
+        },
+        "mode": {
+            "refresh": 59.97687911987305,
+            "size": {
+                "height": 1440,
+                "width": 5120
+            }
+        },
+        "overscan": 0,
+        "pos": {
+            "x": 3440,
+            "y": 0
+        },
+        "priority": 1,
+        "rgbrange": 0,
+        "rotation": 1,
+        "scale": 1,
+        "vrrpolicy": 2
+    },
+    {
+        "enabled": true,
+        "id": "2f6c2f2783113bec9023cc1b5507d8a1",
+        "metadata": {
+            "fullname": "xrandr-LG Electronics-LG ULTRAGEAR-105NTVS03183",
+            "name": "HDMI-1"
+        },
+        "mode": {
+            "refresh": 84.99996948242188,
+            "size": {
+                "height": 1440,
+                "width": 3440
+            }
+        },
+        "overscan": 0,
+        "pos": {
+            "x": 0,
+            "y": 0
+        },
+        "priority": 2,
+        "rgbrange": 0,
+        "rotation": 1,
+        "scale": 1,
+        "vrrpolicy": 2
+    }
+]

@@ -1,0 +1,27 @@
+[
+    {
+        "enabled": true,
+        "id": "2746fd12fc96c1a8f7c553bf38e15968",
+        "metadata": {
+            "fullname": "xrandr-LG Electronics-LG ULTRAGEAR-109NTNHA8423",
+            "name": "HDMI-0"
+        },
+        "mode": {
+            "refresh": 143.997802734375,
+            "size": {
+                "height": 1080,
+                "width": 1920
+            }
+        },
+        "overscan": 0,
+        "pos": {
+            "x": 0,
+            "y": 0
+        },
+        "priority": 1,
+        "rgbrange": 0,
+        "rotation": 1,
+        "scale": 1,
+        "vrrpolicy": 2
+    }
+]

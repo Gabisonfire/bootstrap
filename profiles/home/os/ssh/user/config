@@ -1,0 +1,17 @@
+Host github.com-gabisonfire
+	HostName github.com
+	User git
+	IdentityFile ~/.ssh/id_rsa
+Host gab-base
+	User root
+	KexAlgorithms=+diffie-hellman-group1-sha1
+	HostKeyAlgorithms=+ssh-rsa
+	Ciphers=+aes256-cbc
+Host gab-*
+  User root
+Host aur.archlinux.org
+  IdentityFile ~/.ssh/aur
+  User aur
+Host *
+   StrictHostKeyChecking no
+   UserKnownHostsFile=/dev/null

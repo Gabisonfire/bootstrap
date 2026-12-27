@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "gicalucejo@gmail.com",
+                "Name": "jomada"
+            }
+        ],
+        "Id": "girl_with_headphones",
+        "License": "CC-BY-SA-4.0",
+        "Version": "1.1",
+        "Name": "girl with headphones",
+         "Name[x-test]": "xxgirl with headphonesxx"
+    }
+}

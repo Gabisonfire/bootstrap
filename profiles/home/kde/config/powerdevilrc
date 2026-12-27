@@ -1,0 +1,12 @@
+[AC][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayIdleTimeoutSec=21600
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[BatteryManagement]
+BatteryCriticalAction=1
+
+[Inhibitions]
+BlockedInhibitions=firefox:Playing audio,firefox:Download in progress,Steam:Client interface,firefox:Screen lock

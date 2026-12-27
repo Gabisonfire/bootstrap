@@ -1,0 +1,19 @@
+{
+    "id": "3a8b4680aebb47cddeab4772e62832eb",
+    "metadata": {
+        "fullname": "xrandr-Samsung Electric Company-Odyssey G95NC-HNTX800045",
+        "name": "DP-2"
+    },
+    "mode": {
+        "refresh": 119.9701919555664,
+        "size": {
+            "height": 1440,
+            "width": 5120
+        }
+    },
+    "overscan": 0,
+    "rgbrange": 0,
+    "rotation": 1,
+    "scale": 1,
+    "vrrpolicy": 2
+}

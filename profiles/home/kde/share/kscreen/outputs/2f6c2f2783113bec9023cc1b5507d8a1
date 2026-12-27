@@ -1,0 +1,19 @@
+{
+    "id": "2f6c2f2783113bec9023cc1b5507d8a1",
+    "metadata": {
+        "fullname": "xrandr-LG Electronics-LG ULTRAGEAR-105NTVS03183",
+        "name": "HDMI-1"
+    },
+    "mode": {
+        "refresh": 84.99996948242188,
+        "size": {
+            "height": 1440,
+            "width": 3440
+        }
+    },
+    "overscan": 0,
+    "rgbrange": 0,
+    "rotation": 1,
+    "scale": 1,
+    "vrrpolicy": 2
+}

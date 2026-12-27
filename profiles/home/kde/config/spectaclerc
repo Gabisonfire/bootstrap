@@ -1,0 +1,21 @@
+[Annotations]
+annotationToolType=7
+rectangleStrokeColor=170,0,0
+textFont=Noto Sans,36,-1,0,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
+textFontColor=255,255,255
+
+[General]
+ocrLanguages=afr
+
+[GuiConfig]
+captureMode=0
+includePointer=true
+videoIncludePointer=false
+
+[ImageSave]
+lastImageSaveAsLocation=file:///home/gabisonfire/Documents/am_pc/pics/gab_tinder.png
+lastImageSaveLocation=file:///home/gabisonfire/Documents/am_pc/pics/gab_tinder.png
+translatedScreenshotsFolder=Screenshots
+
+[VideoSave]
+translatedScreencastsFolder=Screencasts

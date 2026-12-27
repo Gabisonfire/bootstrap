@@ -1,0 +1,15 @@
+editors	.config/Code/User/keybindings.json	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/editors/.config/Code/User/keybindings.json
+editors	.config/Code/User/settings.json	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/editors/.config/Code/User/settings.json
+editors	.config/Code/User/snippets	/home/gabisonfire/.config/Code/User/snippets
+editors	.config/Cursor/User/keybindings.json	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/editors/.config/Cursor/User/keybindings.json
+editors	.config/Cursor/User/settings.json	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/editors/.config/Cursor/User/settings.json
+editors	.config/Cursor/User/snippets	/home/gabisonfire/.config/Cursor/User/snippets
+git	.gitconfig	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/git/.gitconfig
+nanorc	.nanorc	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/nanorc/.nanorc
+shell	.bashrc	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/shell/.bashrc
+shell	.config/starship.toml	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/shell/.config/starship.toml
+shell	.zshrc	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/shell/.zshrc
+ssh	.ssh/config	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/ssh/.ssh/config
+terminator	.config/terminator/config	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/terminator/.config/terminator/config
+waybar	.config/waybar/config	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/waybar/.config/waybar/config
+waybar	.config/waybar/style.css	/home/gabisonfire/Documents/bootstrap/profiles/home/stow/waybar/.config/waybar/style.css

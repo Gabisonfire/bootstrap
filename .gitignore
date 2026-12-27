@@ -1,0 +1,43 @@
+# Local-only caches and secrets. Never commit these.
+.local/
+
+# Generated machine state that should not be committed blindly
+*.tar.zst
+*.tar.gz
+
+# Secrets and credentials
+**/.secure
+**/id_rsa
+**/id_ed25519
+**/id_ecdsa
+**/id_*
+!**/*.pub
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/credentials
+**/credentials.json
+**/.env
+**/.env.*
+**/kubeconfig
+**/.kube/
+**/.aws/
+**/.gnupg/
+
+# Large look-and-feel trees stay local; small system files go to git.
+profiles/*/data/look/home-icons/
+profiles/*/data/look/share-icons/
+
+# Editor caches
+**/.cache/
+**/GPUCache/
+**/Code Cache/
+
+# OS copies that are regenerated
+profiles/*/os/machine-id
+
+# Stow packages should only contain config, never project trees
+profiles/*/stow/Documents/
+profiles/*/stow/Downloads/
+profiles/*/stow/Arch-Hyprland/

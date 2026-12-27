@@ -1,0 +1,70 @@
+** Message: 16:49:31.610: Failed to fetch _NET_NUMBER_OF_DESKTOPS; assuming 1
+** Message: 16:49:31.610: Failed to get _NET_WORKAREA; using full screen dimensions
+** Message: 16:49:31.610: Failed to fetch _NET_CURRENT_DESKTOP; assuming 0
+** Message: 16:49:31.610: Failed to fetch _NET_CURRENT_DESKTOP; assuming 0
+/usr/bin/iceauth:  creating new authority file /run/user/1000/ICEauthority
+gpg-agent: a gpg-agent is already running - not starting a new one
+** Message: 16:49:31.794: Failed to fetch _NET_CURRENT_DESKTOP; assuming 0
+
+(xfsettingsd:3148): xfconf-WARNING **: 16:49:32.018: Type gint does not match type gboolean of property /AutoEnableProfiles
+
+(xfsettingsd:3148): xfsettingsd-WARNING **: 16:49:32.019: Unknown mode '1920x1080 @ 144.0' for output DP-1, aborting.
+
+(xfsettingsd:3148): xfsettingsd-WARNING **: 16:49:32.019: Unknown mode '1920x1080 @ 144.0' for output HDMI-1, aborting.
+Fontconfig warning: using without calling FcInit()
+
+(xfwm4:3133): xfwm4-WARNING **: 16:49:32.214: Bottom strut value for application window 0xc0000d confined is invalid 1488
+
+(xfwm4:3133): xfwm4-WARNING **: 16:49:32.215: Bottom strut value for application window 0xc00011 confined is invalid 1488
+Fontconfig warning: using without calling FcInit()
+Fontconfig warning: using without calling FcInit()
+Fontconfig warning: using without calling FcInit()
+
+(xfce4-session:3035): xfce4-session-WARNING **: 16:49:32.340: Unable to launch "python3 /usr/bin/lutris": Failed to execute child process “python3 /usr/bin/lutris” (No such file or directory)
+Fontconfig warning: using without calling FcInit()
+Fontconfig warning: using without calling FcInit()
+2025/07/10 16:49:32 socat[3326] W address is opened in read-write mode but only supports read-only
+Fontconfig warning: using without calling FcInit()
+Failed to load profile 'default': Profile not found (line 1639)
+
+(xfce4-session:3035): libxfce4ui-WARNING **: 16:49:32.568: org.freedesktop.ScreenSaver running but unused: using org.xfce.ScreenSaver instead
+
+(xfce4-power-manager:3244): libxfce4ui-WARNING **: 16:49:32.568: org.freedesktop.ScreenSaver running but unused: using org.xfce.ScreenSaver instead
+
+(xfce4-screensaver:3355): libxfce4ui-WARNING **: 16:49:32.568: org.freedesktop.ScreenSaver running but unused: using org.xfce.ScreenSaver instead
+Qt WARNING: QObject::disconnect: wildcard call disconnects from destroyed signal of UIInvisibleWindow::unnamed
+blueman-applet 16.49.32 WARNING  PluginManager:153 __load_plugin: Not loading PPPSupport because its conflict has higher priority
+blueman-applet 16.49.32 WARNING  PluginManager:153 __load_plugin: Not loading DhcpClient because its conflict has higher priority
+Qt WARNING: QObject::disconnect: wildcard call disconnects from destroyed signal of UIInvisibleWindow::unnamed
+Fontconfig warning: using without calling FcInit()
+Fontconfig warning: using without calling FcInit()
+2025-07-10 16:49:32,939: The Battle.net source is unavailable because Google protobuf could not be loaded: No module named 'google'
+Welcome app is disabled. To start it anyway, use option --enable (temporarily: --once).
+2025-07-10 16:49:33,401: Starting Lutris 0.5.19
+2025-07-10 16:49:33,429: "card0" is AMD Radeon RX 7900 XTX (1002:744c 1da2:e471 amdgpu) Driver 25.1.5
+Fontconfig warning: using without calling FcInit()
+2025-07-10 16:49:35,550: Shutting down Lutris
+
+(xfce4-session:3035): GLib-WARNING **: 16:49:35.597: ../glib/glib/gmain.c:5933: waitid(pid:3374, pidfd=34) failed: No child processes (10). See documentation of g_child_watch_source_new() for possible causes.
+Fontconfig warning: using without calling FcInit()
+
+(xfce4-display-settings:4982): xfconf-WARNING **: 16:49:56.063: Type gint does not match type gboolean of property /AutoEnableProfiles
+Fontconfig warning: using without calling FcInit()
+Fontconfig warning: using without calling FcInit()
+Fontconfig warning: using without calling FcInit()
+Created TensorFlow Lite XNNPACK delegate for CPU.
+Attempting to use a delegate that only supports static-sized tensors with a graph that has dynamic-sized tensors (tensor#-1 is a dynamic-sized tensor).
+[5832:5832:0710/165244.792440:ERROR:atom_cache.cc(229)] Add chromium/from-privileged to kAtomsToCache
+Fontconfig warning: using without calling FcInit()
+Warning: Old MapAsync APIs are deprecated. If using C please pass a CallbackInfo struct that has two userdatas. Otherwise, if using C++, please use templated helpers.
+[5875:5875:0710/165618.900105:ERROR:connection.cc(63)] X connection error received.
+
+(localsearch-3:3333): GVFS-RemoteVolumeMonitor-WARNING **: 16:57:05.541: Owner of volume monitor org.gtk.vfs.GoaVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
+
+(localsearch-3:3333): GVFS-RemoteVolumeMonitor-WARNING **: 16:57:05.541: Owner of volume monitor org.gtk.vfs.AfcVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
+
+(localsearch-3:3333): GVFS-RemoteVolumeMonitor-WARNING **: 16:57:05.541: Owner of volume monitor org.gtk.vfs.MTPVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
+
+(localsearch-3:3333): GVFS-RemoteVolumeMonitor-WARNING **: 16:57:05.541: Owner of volume monitor org.gtk.vfs.GPhoto2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
+
+(localsearch-3:3333): GVFS-RemoteVolumeMonitor-WARNING **: 16:57:05.546: Owner of volume monitor org.gtk.vfs.UDisks2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts

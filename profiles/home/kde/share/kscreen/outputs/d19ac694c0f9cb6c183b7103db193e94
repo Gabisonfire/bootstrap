@@ -1,0 +1,19 @@
+{
+    "id": "d19ac694c0f9cb6c183b7103db193e94",
+    "metadata": {
+        "fullname": "xrandr-LG Electronics-27GL650F-007NTYT9R154",
+        "name": "HDMI-0"
+    },
+    "mode": {
+        "refresh": 144.00076293945312,
+        "size": {
+            "height": 1080,
+            "width": 1920
+        }
+    },
+    "overscan": 0,
+    "rgbrange": 0,
+    "rotation": 1,
+    "scale": 1,
+    "vrrpolicy": 2
+}

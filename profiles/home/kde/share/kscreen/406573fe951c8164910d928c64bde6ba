@@ -1,0 +1,52 @@
+[
+    {
+        "enabled": true,
+        "id": "646f529c5d7cb97d9be9760bf1ea8f10",
+        "metadata": {
+            "fullname": "xrandr-Q32G1WG4-11410",
+            "name": "HDMI-0"
+        },
+        "mode": {
+            "refresh": 59.9505500793457,
+            "size": {
+                "height": 1440,
+                "width": 2560
+            }
+        },
+        "overscan": 0,
+        "pos": {
+            "x": 0,
+            "y": 155
+        },
+        "priority": 1,
+        "rgbrange": 0,
+        "rotation": 1,
+        "scale": 1,
+        "vrrpolicy": 2
+    },
+    {
+        "enabled": true,
+        "id": "7d5315b9edfb370e6bf7dbde3bf6ec7e",
+        "metadata": {
+            "fullname": "xrandr-LG Electronics-27GL650F-331154",
+            "name": "DP-0"
+        },
+        "mode": {
+            "refresh": 143.98011779785156,
+            "size": {
+                "height": 1080,
+                "width": 1920
+            }
+        },
+        "overscan": 0,
+        "pos": {
+            "x": 6000,
+            "y": 0
+        },
+        "priority": 2,
+        "rgbrange": 0,
+        "rotation": 8,
+        "scale": 1,
+        "vrrpolicy": 2
+    }
+]

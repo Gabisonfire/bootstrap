@@ -1,0 +1,52 @@
+[
+    {
+        "enabled": true,
+        "id": "2f16acfcdf612898963161a06d446168",
+        "metadata": {
+            "fullname": "xrandr-LG Electronics-27GL650F-007NTYT9R154",
+            "name": "HDMI-0"
+        },
+        "mode": {
+            "refresh": 144.00076293945312,
+            "size": {
+                "height": 1080,
+                "width": 1920
+            }
+        },
+        "overscan": 0,
+        "pos": {
+            "x": 0,
+            "y": 0
+        },
+        "priority": 1,
+        "rgbrange": 0,
+        "rotation": 1,
+        "scale": 1,
+        "vrrpolicy": 2
+    },
+    {
+        "enabled": true,
+        "id": "06b508ba18083907ad7c7efc6d8bbb12",
+        "metadata": {
+            "fullname": "xrandr-LG Electronics-LG ULTRAGEAR-348423",
+            "name": "DP-2"
+        },
+        "mode": {
+            "refresh": 143.997802734375,
+            "size": {
+                "height": 1080,
+                "width": 1920
+            }
+        },
+        "overscan": 0,
+        "pos": {
+            "x": 1920,
+            "y": 0
+        },
+        "priority": 2,
+        "rgbrange": 0,
+        "rotation": 4,
+        "scale": 1,
+        "vrrpolicy": 2
+    }
+]

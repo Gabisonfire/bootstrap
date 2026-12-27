@@ -1,0 +1,19 @@
+[$Version]
+update_info=ksmserver_update_loginMode_value.upd:ksmserver_update_loginMode_value_default_enum
+
+[LegacySession: saved at previous logout]
+count=0
+
+[Session: saved at previous logout]
+clientId1=10d7c4622d000176908598800000020740002
+clientId2=10d7c4622d000173712720200000030860007
+count=2
+discardCommand2[$e]=rm,-f,$HOME/.cache/sessions/Thunar-10d7c4622d000173712720200000030860007
+program1=firefox
+program2=Thunar
+restartCommand1=/usr/lib/firefox/firefox,--sm-client-id,10d7c4622d000176908598800000020740002
+restartCommand2=Thunar,--sm-client-id,10d7c4622d000173712720200000030860007,--daemon
+restartStyleHint1=0
+restartStyleHint2=0
+userId1=gabisonfire
+userId2=gabisonfire

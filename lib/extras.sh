@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# Optional extras selected per profile.
+
+backup_look() {
+  log "Saving look-and-feel assets"
+  local dest="$PROFILE_DATA/look"
+  mkdir -p "$dest"
+  copy_tree "$BOOTSTRAP_HOME/.icons" "$dest/home-icons"
+  copy_tree "$BOOTSTRAP_HOME/.themes" "$dest/home-themes"
+  copy_tree "$BOOTSTRAP_HOME/.fonts" "$dest/home-fonts"
+  copy_tree "$BOOTSTRAP_HOME/.local/share/icons" "$dest/share-icons"
+  copy_tree "$BOOTSTRAP_HOME/.local/share/wallpapers" "$dest/wallpapers"
+  copy_tree "$BOOTSTRAP_HOME/.local/share/fonts" "$dest/share-fonts"
+  copy_tree "$BOOTSTRAP_HOME/.local/share/aurorae" "$dest/aurorae"
+  copy_tree "$BOOTSTRAP_HOME/.local/share/color-schemes" "$dest/color-schemes"
+  copy_file "$BOOTSTRAP_HOME/.face" "$dest/face"
+  copy_file "$BOOTSTRAP_HOME/.config/kdeglobals" "$dest/kdeglobals"
+}
+
+restore_look() {
+  local dest="$PROFILE_DATA/look"
+  local bulk="$BULK_DIR/look"
+  [[ -d "$dest" || -d "$bulk" ]] || return 0
+  log "Restoring look-and-feel assets"
+  if [[ -d "$dest/home-icons" ]]; then
+    copy_tree "$dest/home-icons" "$BOOTSTRAP_HOME/.icons"
+  elif [[ -d "$bulk/home-icons" ]]; then
+    copy_tree "$bulk/home-icons" "$BOOTSTRAP_HOME/.icons"
+  fi
+  [[ -d "$dest/home-themes" ]] && copy_tree "$dest/home-themes" "$BOOTSTRAP_HOME/.themes"
+  [[ -d "$dest/home-fonts" ]] && copy_tree "$dest/home-fonts" "$BOOTSTRAP_HOME/.fonts"
+  if [[ -d "$dest/share-icons" ]]; then
+    copy_tree "$dest/share-icons" "$BOOTSTRAP_HOME/.local/share/icons"
+  elif [[ -d "$bulk/share-icons" ]]; then
+    copy_tree "$bulk/share-icons" "$BOOTSTRAP_HOME/.local/share/icons"
+  fi
+  [[ -d "$dest/wallpapers" ]] && copy_tree "$dest/wallpapers" "$BOOTSTRAP_HOME/.local/share/wallpapers"
+  [[ -d "$dest/share-fonts" ]] && copy_tree "$dest/share-fonts" "$BOOTSTRAP_HOME/.local/share/fonts"
+  [[ -d "$dest/aurorae" ]] && copy_tree "$dest/aurorae" "$BOOTSTRAP_HOME/.local/share/aurorae"
+  [[ -d "$dest/color-schemes" ]] && copy_tree "$dest/color-schemes" "$BOOTSTRAP_HOME/.local/share/color-schemes"
+  [[ -f "$dest/face" ]] && copy_file "$dest/face" "$BOOTSTRAP_HOME/.face"
+}
+
+stow_editor_path() {
+  local live="$1"
+  [[ -e "$live" || -L "$live" ]] || return 0
+  local real
+  real="$(readlink -f "$live" 2>/dev/null || true)"
+  [[ -n "$real" && -e "$real" ]] || return 0
+  if [[ "$real" == "$PROFILE_STOW"/* ]]; then
+    local rel="${live#"$BOOTSTRAP_HOME"/}"
+    printf '%s\t%s\t%s\n' "editors" "$rel" "$real" >> "$PROFILE_STOW/MANIFEST"
+    return 0
+  fi
+  record_stow_item "$live" "$real"
+}
+
+backup_editors() {
+  log "Saving Cursor / VS Code settings into the stow tree"
+  mkdir -p "$PROFILE_STOW/editors" "$PROFILE_DATA/editors"
+  local path
+  for path in \
+    "$BOOTSTRAP_HOME/.config/Cursor/User/settings.json" \
+    "$BOOTSTRAP_HOME/.config/Cursor/User/keybindings.json" \
+    "$BOOTSTRAP_HOME/.config/Cursor/User/snippets" \
+    "$BOOTSTRAP_HOME/.config/Code/User/settings.json" \
+    "$BOOTSTRAP_HOME/.config/Code/User/keybindings.json" \
+    "$BOOTSTRAP_HOME/.config/Code/User/snippets"
+  do
+    stow_editor_path "$path"
+  done
+  if have cursor; then
+    cursor --list-extensions > "$PROFILE_DATA/editors/cursor-extensions.txt" 2>/dev/null || true
+  fi
+  if have code; then
+    code --list-extensions > "$PROFILE_DATA/editors/code-extensions.txt" 2>/dev/null || true
+  fi
+  rm -rf "$PROFILE_DATA/editors/cursor" "$PROFILE_DATA/editors/code"
+}
+
+restore_editors() {
+  log "Installing recorded editor extensions"
+  local ext
+  if [[ -f "$PROFILE_DATA/editors/cursor-extensions.txt" ]] && have cursor; then
+    while IFS= read -r ext; do
+      [[ -n "$ext" ]] && cursor --install-extension "$ext" || true
+    done < "$PROFILE_DATA/editors/cursor-extensions.txt"
+  fi
+  if [[ -f "$PROFILE_DATA/editors/code-extensions.txt" ]] && have code; then
+    while IFS= read -r ext; do
+      [[ -n "$ext" ]] && code --install-extension "$ext" || true
+    done < "$PROFILE_DATA/editors/code-extensions.txt"
+  fi
+}
+
+backup_localbin() {
+  log "Saving custom ~/.local/bin scripts"
+  local dest="$PROFILE_DATA/localbin"
+  mkdir -p "$dest"
+  local name src
+  if [[ "${#LOCAL_BIN_INCLUDE[@]}" -gt 0 ]]; then
+    for name in "${LOCAL_BIN_INCLUDE[@]}"; do
+      src="$BOOTSTRAP_HOME/.local/bin/$name"
+      [[ -e "$src" ]] && copy_file "$src" "$dest/$name"
+    done
+  fi
+}
+
+restore_localbin() {
+  local dest="$PROFILE_DATA/localbin"
+  [[ -d "$dest" ]] || return 0
+  mkdir -p "$BOOTSTRAP_HOME/.local/bin"
+  rsync -a "$dest"/ "$BOOTSTRAP_HOME/.local/bin"/
+}
+
+backup_local_secrets() {
+  # kube/aws/gnupg and SSH private keys stay out of git and out of _backup.
+  log "Saving local-only secrets snapshot"
+  local dest="$SECRETS_DIR"
+  mkdir -p "$dest"
+  chmod 700 "$dest"
+  if has_extra kube_aws; then
+    [[ -d "$BOOTSTRAP_HOME/.kube" ]] && copy_tree "$BOOTSTRAP_HOME/.kube" "$dest/kube"
+    [[ -d "$BOOTSTRAP_HOME/.aws" ]] && copy_tree "$BOOTSTRAP_HOME/.aws" "$dest/aws"
+    [[ -d "$BOOTSTRAP_HOME/.gnupg" ]] && copy_tree "$BOOTSTRAP_HOME/.gnupg" "$dest/gnupg"
+  fi
+  if [[ -d "$BOOTSTRAP_HOME/.ssh" ]]; then
+    mkdir -p "$dest/ssh"
+    rsync -rltD --copy-links --no-owner --no-group "$BOOTSTRAP_HOME/.ssh"/ "$dest/ssh"/
+  fi
+  [[ -f "$BOOTSTRAP_HOME/.secure" ]] && copy_file "$BOOTSTRAP_HOME/.secure" "$dest/secure"
+  chmod -R go-rwx "$dest" || true
+}
+
+restore_local_secrets() {
+  restore_or_prompt_secrets
+}
+
+backup_extras() {
+  has_extra look && backup_look
+  has_extra localbin && backup_localbin
+}
+
+restore_extras() {
+  has_extra look && restore_look
+  has_extra editors && restore_editors
+  has_extra localbin && restore_localbin
+}

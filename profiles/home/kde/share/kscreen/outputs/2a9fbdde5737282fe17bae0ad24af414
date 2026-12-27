@@ -1,0 +1,18 @@
+{
+    "id": "DP-1",
+    "metadata": {
+        "name": "DP-1"
+    },
+    "mode": {
+        "refresh": 239.98841857910156,
+        "size": {
+            "height": 1440,
+            "width": 5120
+        }
+    },
+    "overscan": 0,
+    "rgbrange": 0,
+    "rotation": 1,
+    "scale": 1,
+    "vrrpolicy": 2
+}

@@ -1,0 +1,19 @@
+{
+    "id": "646f529c5d7cb97d9be9760bf1ea8f10",
+    "metadata": {
+        "fullname": "xrandr-Q32G1WG4-11410",
+        "name": "HDMI-0"
+    },
+    "mode": {
+        "refresh": 59.9505500793457,
+        "size": {
+            "height": 1440,
+            "width": 2560
+        }
+    },
+    "overscan": 0,
+    "rgbrange": 0,
+    "rotation": 1,
+    "scale": 1,
+    "vrrpolicy": 2
+}

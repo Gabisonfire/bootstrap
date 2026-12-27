@@ -1,0 +1,24 @@
+{
+    "workbench.colorTheme": "Visual Studio 2019 Dark",
+    "omnisharp.useModernNet": false,
+    "omnisharp.monoPath": "/usr/lib/mono",
+    "godot.csharp.executablePath": "/usr/bin/godot-mono",
+    "explorer.confirmDragAndDrop": false,
+    "[python]": {
+        "editor.formatOnType": true
+    },
+    "security.workspace.trust.untrustedFiles": "open",
+    "explorer.confirmDelete": false,
+    "go.toolsManagement.autoUpdate": true,
+    "godot-dotnet-tools.executablePath": "/home/gabisonfire/Documents/Greed/Greed.csproj",
+    "git.openRepositoryInParentFolders": "always",
+    "godot_tools.editor_path": "/usr/bin/godot-mono",
+    "terminal.integrated.enableMultiLinePasteWarning": false,
+    "redhat.telemetry.enabled": true,
+    "godotTools.editorPath.godot3": "/usr/bin/godot-mono",
+    "godotTools.editorPath.godot4": "/usr/bin/godot-mono",
+    "python.venvPath": "~/.local/share/virtualenvs",
+    "python.analysis.autoImportCompletions": true,
+    "workbench.startupEditor": "none",
+    "docker.extension.dockerEngineAvailabilityPrompt": false,
+}

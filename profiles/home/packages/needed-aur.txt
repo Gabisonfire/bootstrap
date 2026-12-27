@@ -1,0 +1,15 @@
+amdgpu-pro-oglp
+amf-amdgpu-pro
+arc-gtk-theme-eos
+cheese
+cursor-bin
+endeavouros-keyring
+endeavouros-mirrorlist
+endeavouros-theming
+eos-hooks
+eos-packagelist
+joy2key
+recomplauncher-bin
+simplescreenrecorder
+unityhub
+vkbasalt
