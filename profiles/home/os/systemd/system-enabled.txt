@@ -3,6 +3,7 @@ avahi-daemon.service
 bluetooth.service
 cronie.service
 cups.service
+drkonqi-coredump-processor@.service
 getty@.service
 NetworkManager-dispatcher.service
 NetworkManager-wait-online.service
@@ -12,6 +13,14 @@ sddm.service
 systemd-timesyncd.service
 avahi-daemon.socket
 cups.socket
+systemd-factory-reset.socket
+systemd-pcrextend.socket
+systemd-storage-block.socket
+systemd-storage-fs.socket
+systemd-sysext.socket
+systemd-sysupdate.socket
 remote-fs.target
 fstrim.timer
+logrotate.timer
+man-db.timer
 paccache.timer

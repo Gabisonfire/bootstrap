@@ -1,5 +1,6 @@
 [Annotations]
-annotationToolType=7
+annotationToolType=6
+rectangleFillColor=255,0,0,0
 rectangleStrokeColor=170,0,0
 textFont=Noto Sans,36,-1,0,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
 textFontColor=255,255,255
