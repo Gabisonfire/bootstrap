@@ -1,0 +1,41 @@
+{
+    "workbench.startupEditor": "none",
+    "yaml.schemas": {},
+    "atlascode.bitbucket.enabled": false,
+    "explorer.confirmDragAndDrop": false,
+    "editor.renderWhitespace": "all",
+    "vs-kubernetes": {
+        "vs-kubernetes.crd-code-completion": "disabled",
+        "vs-kubernetes.minikube-show-information-expiration": "2025-01-21T18:52:02.350Z"
+    },
+    "explorer.confirmDelete": false,
+    "terminal.external.linuxExec": "terminator",
+    "terminal.integrated.defaultProfile.linux": "zsh",
+    "terminal.integrated.enableMultiLinePasteWarning": false,
+    "explorer.confirmPasteNative": false,
+    "editor.fontFamily": "'Droid Sans Mono', 'monospace', monospace, 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji'",
+    "files.insertFinalNewline": true,
+    "githubPullRequests.queries": [
+        {
+            "label": "Local Pull Request Branches",
+            "query": "default"
+        },
+        {
+            "label": "Waiting For My Review",
+            "query": "repo:${owner}/${repository} is:open review-requested:${user}"
+        },
+        {
+            "label": "All Open",
+            "query": "default"
+        }
+    ],
+    "githubPullRequests.showPullRequestNumberInTree": true,
+    "vscode-kubernetes.log-viewer.follow": true,
+    "vscode-kubernetes.log-viewer.timestamp": false,
+    "vscode-kubernetes.log-viewer.since": -1,
+    "vscode-kubernetes.log-viewer.tail": -1,
+    "vscode-kubernetes.log-viewer.destination": "Terminal",
+    "vscode-kubernetes.log-viewer.wrap": true,
+    "githubPullRequests.terminalLinksHandler": "github",
+    "diffEditor.codeLens": true
+}

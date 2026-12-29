@@ -39,9 +39,10 @@ backup_os() {
     copy_tree /etc/ssh/ssh_config.d "$PROFILE_OS/etc/ssh/ssh_config.d"
   fi
 
-  # User SSH: config + public keys only in the git tree.
+  # User SSH: config + public keys only in the git tree. Private profiles skip
+  # both: host names and key comments identify the owner.
   mkdir -p "$PROFILE_OS/ssh/user"
-  if [[ -f "$BOOTSTRAP_HOME/.ssh/config" || -L "$BOOTSTRAP_HOME/.ssh/config" ]]; then
+  if ! sanitize_enabled && [[ -f "$BOOTSTRAP_HOME/.ssh/config" || -L "$BOOTSTRAP_HOME/.ssh/config" ]]; then
     local cfg
     cfg="$(readlink -f "$BOOTSTRAP_HOME/.ssh/config")"
     copy_file "$cfg" "$PROFILE_OS/ssh/user/config"
@@ -49,6 +50,7 @@ backup_os() {
   local pub
   shopt -s nullglob
   for pub in "$BOOTSTRAP_HOME/.ssh/"*.pub; do
+    sanitize_enabled && break
     copy_file "$pub" "$PROFILE_OS/ssh/user/$(basename "$pub")"
   done
   shopt -u nullglob
@@ -58,8 +60,10 @@ backup_os() {
   systemctl --user list-unit-files --state=enabled --no-legend --no-pager \
     | awk '{print $1}' > "$PROFILE_OS/systemd/user-enabled.txt" || true
 
+  keep_absent_company "$PROFILE_OS/systemd/system-enabled.txt" "$PROFILE_DIR/os/systemd/system-enabled.txt" "${COMPANY_SERVICES[@]}"
+
   timedatectl show -p Timezone --value > "$PROFILE_OS/timezone.txt" 2>/dev/null || true
-  printf '%s\n' "$BOOTSTRAP_HOST" > "$PROFILE_OS/hostname.txt"
+  sanitize_enabled || printf '%s\n' "$BOOTSTRAP_HOST" > "$PROFILE_OS/hostname.txt"
   backup_crontab
 }
 
@@ -170,6 +174,31 @@ prompt_fstab_and_secure() {
   else
     log "Profile $PROFILE does not use cold storage"
   fi
+}
+
+restore_pacman_conf() {
+  local src="$PROFILE_OS/etc/pacman.conf"
+  [[ "$RESTORE_SYSTEM" == "1" && -f "$src" ]] || return 0
+  cmp -s "$src" /etc/pacman.conf && return 0
+  if confirm "Restore pacman.conf (enables the saved repositories)?"; then
+    sudo_cmd cp -a /etc/pacman.conf "/etc/pacman.conf.bak.$(date +%Y%m%d%H%M%S)"
+    sudo_cmd cp "$src" /etc/pacman.conf
+    sudo_cmd pacman -Syu --noconfirm
+  fi
+}
+
+restore_system_services() {
+  local list="$PROFILE_OS/systemd/system-enabled.txt"
+  [[ "$RESTORE_SYSTEM" == "1" && -f "$list" ]] || return 0
+  confirm "Enable the saved system services?" || return 0
+  local unit
+  while IFS= read -r unit; do
+    [[ -n "$unit" && "$unit" != *@.* ]] || continue
+    item_selected "$unit" "${COMPANY_SERVICES[@]}" || continue
+    systemctl cat "$unit" >/dev/null 2>&1 || { warn "unit not installed: $unit"; continue; }
+    systemctl is-enabled --quiet "$unit" && continue
+    sudo_cmd systemctl enable "$unit" || warn "could not enable $unit"
+  done < "$list"
 }
 
 restore_os() {

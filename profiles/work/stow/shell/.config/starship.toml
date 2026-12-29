@@ -1,0 +1,147 @@
+# Get editor completions based on the config schema
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Inserts a blank line between shell prompts
+add_newline = false
+
+format = """
+$username\
+$hostname\
+$localip\
+$shlvl\
+$singularity\
+$kubernetes\
+$vcsh\
+$fossil_branch\
+$hg_branch\
+$pijul_channel\
+$docker_context\
+$package\
+$c\
+$cmake\
+$cobol\
+$daml\
+$dart\
+$deno\
+$dotnet\
+$elixir\
+$elm\
+$erlang\
+$fennel\
+$golang\
+$guix_shell\
+$haskell\
+$haxe\
+$helm\
+$java\
+$julia\
+$kotlin\
+$gradle\
+$lua\
+$nim\
+$nodejs\
+$ocaml\
+$opa\
+$perl\
+$php\
+$pulumi\
+$purescript\
+$python\
+$raku\
+$rlang\
+$red\
+$ruby\
+$rust\
+$scala\
+$solidity\
+$swift\
+$terraform\
+$vlang\
+$vagrant\
+$zig\
+$buf\
+$nix_shell\
+$conda\
+$meson\
+$spack\
+$memory_usage\
+$aws\
+$gcloud\
+$openstack\
+$azure\
+$env_var\
+$crystal\
+$custom\
+$sudo\
+$cmd_duration\
+$line_break\
+$jobs\
+$battery\
+$time\
+$status\
+$os\
+$container\
+$shell\
+$directory\
+$git_branch\
+$git_commit\
+$git_state\
+$git_metrics\
+$git_status\
+$character"""
+
+# Disable the package module, hiding it from the prompt completely
+[package]
+disabled = true
+
+[line_break]
+disabled = true
+
+[hostname]
+disabled = true
+
+[directory]
+format = ":: [$path]($style)[$read_only]($read_only_style) :: "
+truncate_to_repo = false
+truncation_length = 6
+repo_root_style = "bold purple"
+
+[kubernetes]
+format = '''[$symbol](purple) [$context](red bold)[( \($namespace\))](yellow bold) [$symbol](purple)
+'''
+disabled = false
+contexts = [
+    { context_pattern = "aws-dev.*", style = "green", symbol = "☸️ 🟢", context_alias = "aws-dev"},
+    { context_pattern = "gke-dev-q.*", style = "green", symbol = "q 🟢", context_alias = "gke-q-dev"},
+    { context_pattern = "gke-dev-g.*", style = "green", symbol = "ɢ 🟢", context_alias = "gke-g-dev"},
+    { context_pattern = "aws-stg-a.*", style = "green", symbol = "☸️ 🟢", context_alias = "aws-stg-a"},
+    { context_pattern = "aws-stg-b.*", style = "green", symbol = "☸️ 🟢", context_alias = "aws-stg-b"},
+    { context_pattern = "gke-stg-q.*", style = "green", symbol = "q 🟠", context_alias = "gke-q-stg"},
+    { context_pattern = "gke-stg-g.*", style = "green", symbol = "ɢ 🟠", context_alias = "gke-g-stg"},
+    { context_pattern = "aws-prod-a.*", style = "red", symbol = "☸️ 🚨🚨", context_alias = "aws-prod-a"},
+    { context_pattern = "aws-prod-b.*", style = "red", symbol = "☸️ 🚨🚨", context_alias = "aws-prod-b"},
+]
+
+[git_branch]
+symbol = '🔀 '
+
+[terraform]
+format = "[$symbol]($style) "
+
+[custom.terragrunt]
+detect_files = ['terragrunt.hcl']
+symbol = '💩 '
+
+[aws]
+format = "$symbol[AWS $region](bright-green bold) $symbol[(($profile) )]($style)\n"
+
+[status]
+disabled = true
+
+[gcloud]
+format = "$symbol[GCP $region $symbol $project ]($style)\n"
+symbol = '️🦖 '
+[gcloud.region_aliases]
+us-central1 = 'uc1'
+asia-northeast1 = 'an1'
+northamerica-northeast1 = 'na1'

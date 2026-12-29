@@ -95,6 +95,8 @@ backup_kglobalaccel_commands() {
   local src="$BOOTSTRAP_HOME/.local/share/kglobalaccel"
   local dest="$PROFILE_KDE/shortcut-commands"
   rm -rf "$dest"
+  # Shortcut scripts can live anywhere in home, including Documents.
+  sanitize_enabled && return 0
   [[ -d "$src" ]] || return 0
 
   local desktop exec_line token path rel

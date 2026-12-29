@@ -1,0 +1,10 @@
+cisco-secure-client
+cloudflare-warp-bin
+dragonfly-bin
+forticlient
+google-cloud-cli-gke-gcloud-auth-plugin
+outlook-for-linux-bin
+slack-desktop
+teams-for-linux-bin
+vcluster-bin
+zoom

@@ -75,6 +75,11 @@ backup_editors() {
   if have code; then
     code --list-extensions > "$PROFILE_DATA/editors/code-extensions.txt" 2>/dev/null || true
   fi
+  local editor
+  for editor in cursor code; do
+    keep_absent_company "$PROFILE_DATA/editors/$editor-extensions.txt" \
+      "$PROFILE_DIR/data/editors/$editor-extensions.txt" "${COMPANY_EXTENSIONS[@]}"
+  done
   rm -rf "$PROFILE_DATA/editors/cursor" "$PROFILE_DATA/editors/code"
 }
 
@@ -83,11 +88,13 @@ restore_editors() {
   local ext
   if [[ -f "$PROFILE_DATA/editors/cursor-extensions.txt" ]] && have cursor; then
     while IFS= read -r ext; do
+      item_selected "$ext" "${COMPANY_EXTENSIONS[@]}" || continue
       [[ -n "$ext" ]] && cursor --install-extension "$ext" || true
     done < "$PROFILE_DATA/editors/cursor-extensions.txt"
   fi
   if [[ -f "$PROFILE_DATA/editors/code-extensions.txt" ]] && have code; then
     while IFS= read -r ext; do
+      item_selected "$ext" "${COMPANY_EXTENSIONS[@]}" || continue
       [[ -n "$ext" ]] && code --install-extension "$ext" || true
     done < "$PROFILE_DATA/editors/code-extensions.txt"
   fi
@@ -136,9 +143,27 @@ restore_local_secrets() {
   restore_or_prompt_secrets
 }
 
+backup_krew() {
+  local dir="$BOOTSTRAP_HOME/.krew/receipts"
+  if ! layer_present company; then
+    [[ ! -f "$PROFILE_DIR/data/krew.txt" ]] || copy_file "$PROFILE_DIR/data/krew.txt" "$PROFILE_DATA/krew.txt"
+    return 0
+  fi
+  [[ -d "$dir" ]] || return 0
+  find "$dir" -name '*.yaml' ! -name krew.yaml -printf '%f\n' | sed 's/\.yaml$//' | sort > "$PROFILE_DATA/krew.txt"
+}
+
+restore_krew() {
+  [[ -s "$PROFILE_DATA/krew.txt" ]] && have krew || return 0
+  log "Installing kubectl plugins"
+  krew update || true
+  krew install < "$PROFILE_DATA/krew.txt" || warn "some kubectl plugins failed"
+}
+
 backup_extras() {
-  has_extra look && backup_look
-  has_extra localbin && backup_localbin
+  if has_extra look; then backup_look; fi
+  if has_extra localbin; then backup_localbin; fi
+  if has_extra krew; then backup_krew; fi
 }
 
 install_oh_my_zsh() {
@@ -199,7 +224,8 @@ set_login_shell() {
 }
 
 restore_extras() {
-  has_extra look && restore_look
-  has_extra editors && restore_editors
-  has_extra localbin && restore_localbin
+  if has_extra look && layer_selected base; then restore_look; fi
+  if has_extra editors; then restore_editors; fi
+  if has_extra localbin && layer_selected base; then restore_localbin; fi
+  if has_extra krew && layer_selected company; then restore_krew; fi
 }

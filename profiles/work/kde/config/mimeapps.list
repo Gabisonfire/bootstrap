@@ -1,0 +1,19 @@
+[Added Associations]
+text/markdown=code.desktop;
+text/plain=cursor-cursor.desktop;
+x-scheme-handler/http=firefox.desktop;browserSelector.desktop;
+x-scheme-handler/https=firefox.desktop;browserSelector.desktop;
+x-scheme-handler/slack=Slack.desktop;
+x-scheme-handler/gitify=gitify.desktop;electron.desktop;
+x-scheme-handler/fabricagent=forticlient-register.desktop;
+x-scheme-handler/forticlient=FortiClient.desktop
+
+[Default Applications]
+text/markdown=code.desktop;
+text/plain=cursor-cursor.desktop;
+x-scheme-handler/http=firefox.desktop;
+x-scheme-handler/https=firefox.desktop;
+x-scheme-handler/slack=slack.desktop
+x-scheme-handler/gitify=gitify.desktop
+x-scheme-handler/fabricagent=forticlient-register.desktop
+x-scheme-handler/forticlient=FortiClient.desktop

@@ -4,6 +4,7 @@
 PACKAGE_REVIEW_FILE=""
 PACKAGE_BLACKLIST=""
 PACKAGE_WHITELIST=""
+PACKAGE_COMPANY=""
 NEEDED_NATIVE=""
 NEEDED_AUR=""
 
@@ -11,6 +12,7 @@ init_package_paths() {
   PACKAGE_REVIEW_FILE="$PROFILE_PKGS/review.tsv"
   PACKAGE_BLACKLIST="$PROFILE_PKGS/blacklist.txt"
   PACKAGE_WHITELIST="$PROFILE_PKGS/whitelist.txt"
+  PACKAGE_COMPANY="$PROFILE_PKGS/company.txt"
   NEEDED_NATIVE="$PROFILE_PKGS/needed-native.txt"
   NEEDED_AUR="$PROFILE_PKGS/needed-aur.txt"
 }
@@ -42,6 +44,7 @@ notify_new_review_packages() {
   local added="$1"
   local count preview extra body
   init_package_paths
+  local review="$PROFILE_DIR/packages/review.tsv"
   count="$(printf '%s\n' "$added" | grep -cve '^$' || true)"
   [[ "$count" -gt 0 ]] || return 0
   preview="$(printf '%s\n' "$added" | awk 'NF { names[++n]=$0 } END {
@@ -55,12 +58,12 @@ notify_new_review_packages() {
     extra=" and $((count - 5)) more"
   fi
   if [[ "$count" -eq 1 ]]; then
-    body="Backup added 1 package to review: ${preview}${extra}. Edit $PACKAGE_REVIEW_FILE"
+    body="Backup added 1 package to review: ${preview}${extra}. Edit $review"
   else
-    body="Backup added ${count} packages to review: ${preview}${extra}. Edit $PACKAGE_REVIEW_FILE"
+    body="Backup added ${count} packages to review: ${preview}${extra}. Edit $review"
   fi
   log "$body"
-  notify_desktop "Package review" "$body"
+  sanitize_enabled || notify_desktop "Package review" "$body"
 }
 
 backup_packages() {
@@ -73,7 +76,7 @@ backup_packages() {
   write_package_report
   apply_package_review
   list_review_packages > "$after"
-  added="$(comm -13 <(LC_ALL=C sort -u "$before") <(LC_ALL=C sort -u "$after") || true)"
+  added="$(LC_ALL=C comm -13 <(LC_ALL=C sort -u "$before") <(LC_ALL=C sort -u "$after") || true)"
   rm -f "$before" "$after"
   if [[ -n "$added" ]]; then
     notify_new_review_packages "$added"
@@ -93,7 +96,7 @@ decision_is_keep() {
   local decision="${1,,}"
   decision="${decision//[[:space:]]/}"
   case "$decision" in
-    ""|yes|y|keep) return 0 ;;
+    ""|yes|y|keep|c|company) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -128,13 +131,14 @@ update_package_lists() {
   need_cmd python3
   init_package_paths
   mkdir -p "$PROFILE_PKGS"
-  python3 - "$PACKAGE_REVIEW_FILE" "$PACKAGE_WHITELIST" "$PACKAGE_BLACKLIST" <<'PY'
+  python3 - "$PACKAGE_REVIEW_FILE" "$PACKAGE_WHITELIST" "$PACKAGE_BLACKLIST" "$PACKAGE_COMPANY" <<'PY'
 import csv
 import sys
 from pathlib import Path
 
-review_path, whitelist_path, blacklist_path = map(Path, sys.argv[1:])
+review_path, whitelist_path, blacklist_path, company_path = map(Path, sys.argv[1:])
 keep = {"yes", "y", "keep"}
+keep_company = {"c", "company"}
 drop = {"no", "n", "drop"}
 
 def load_list(path: Path) -> set[str]:
@@ -144,6 +148,7 @@ def load_list(path: Path) -> set[str]:
 
 whitelist = load_list(whitelist_path)
 blacklist = load_list(blacklist_path)
+company = load_list(company_path)
 
 if review_path.is_file():
     with review_path.open(newline="") as fh:
@@ -153,15 +158,28 @@ if review_path.is_file():
             decision = (row.get("decision") or "").strip().lower()
             if not name:
                 continue
+            layer = (row.get("layer") or "").strip().lower()
+            if layer in ("c", "company"):
+                company.add(name)
+            elif layer in ("b", "base"):
+                company.discard(name)
+            elif layer:
+                print(f"warning: unknown layer '{layer}' for {name}; unchanged", file=sys.stderr)
             if decision in keep:
                 whitelist.add(name)
                 blacklist.discard(name)
+            elif decision in keep_company:
+                whitelist.add(name)
+                blacklist.discard(name)
+                company.add(name)
             elif decision in drop:
                 blacklist.add(name)
                 whitelist.discard(name)
 
 whitelist_path.write_text("".join(f"{name}\n" for name in sorted(whitelist)))
 blacklist_path.write_text("".join(f"{name}\n" for name in sorted(blacklist)))
+if company or company_path.is_file():
+    company_path.write_text("".join(f"{name}\n" for name in sorted(company)))
 PY
   chmod 644 "$PACKAGE_WHITELIST" "$PACKAGE_BLACKLIST"
 }
@@ -189,6 +207,11 @@ review_column() {
 
 load_history_hits() {
   local out="$1"
+  # Shell history names hosts, repos and clusters; private profiles never read it.
+  if sanitize_enabled; then
+    : > "$out"
+    return 0
+  fi
   python3 "$BOOTSTRAP_LIB/pkghistory.py" "$PROFILE_PKGS/explicit.txt" "$BOOTSTRAP_HOME" > "$out"
 }
 
@@ -307,9 +330,11 @@ PY
 )
   fi
 
-  printf 'name\torigin\tdescription\tinstall_date\tdesktop\thistory\thistory_cmd\tsuggest\tdecision\n' > "$tmp"
+  printf 'name\torigin\tdescription\tinstall_date\tdesktop\thistory\thistory_cmd\tsuggest\tdecision' > "$tmp"
+  if layered; then printf '\tlayer' >> "$tmp"; fi
+  printf '\n' >> "$tmp"
 
-  local origin desktop history history_cmd suggest decision
+  local origin desktop history history_cmd suggest decision layer
   while IFS= read -r pkg; do
     [[ -n "$pkg" ]] || continue
     pkg_is_blacklisted "$pkg" && continue
@@ -323,8 +348,13 @@ PY
     history_cmd="${history_cmd//$'\t'/ }"
     suggest="$(suggest_package "$pkg")"
     decision="${PKG_DECISION[$pkg]:-}"
-    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s' \
       "$pkg" "$origin" "$desc" "$date" "$desktop" "$history" "$history_cmd" "$suggest" "$decision" >> "$tmp"
+    if layered; then
+      if pkg_in_list "$pkg" "$PACKAGE_COMPANY"; then layer=company; else layer=base; fi
+      printf '\t%s' "$layer" >> "$tmp"
+    fi
+    printf '\n' >> "$tmp"
   done < "$PROFILE_PKGS/explicit.txt"
 
   local sorted
@@ -424,14 +454,39 @@ with open(sys.argv[1], newline="") as fh:
 PY
 )
 
-  sort -u "$tmp_native" > "$NEEDED_NATIVE"
-  sort -u "$tmp_aur" > "$NEEDED_AUR"
-  rm -f "$tmp_native" "$tmp_aur"
-  log "Needed native: $(wc -l < "$NEEDED_NATIVE")"
-  log "Needed AUR: $(wc -l < "$NEEDED_AUR")"
-  if [[ "$unknown" -gt 0 ]]; then
-    warn "$unknown packages had an unrecognized decision; accepted values: yes, y, keep, no, n, drop, or blank"
+  if layered; then
+    split_needed_lists "$tmp_native" "$tmp_aur"
+    rm -f "$NEEDED_NATIVE" "$NEEDED_AUR"
+  else
+    sort -u "$tmp_native" > "$NEEDED_NATIVE"
+    sort -u "$tmp_aur" > "$NEEDED_AUR"
+    log "Needed native: $(wc -l < "$NEEDED_NATIVE")"
+    log "Needed AUR: $(wc -l < "$NEEDED_AUR")"
   fi
+  rm -f "$tmp_native" "$tmp_aur"
+  if [[ "$unknown" -gt 0 ]]; then
+    warn "$unknown packages had an unrecognized decision; accepted values: yes, y, keep, c, company, no, n, drop, or blank"
+  fi
+}
+
+# Write packages/<layer>/needed-*.txt. A layer absent here keeps its saved lists.
+split_needed_lists() {
+  local layer kind src dest
+  touch "$PACKAGE_COMPANY"
+  for layer in "${LAYERS[@]}"; do
+    layer_present "$layer" || continue
+    mkdir -p "$PROFILE_PKGS/$layer"
+    for kind in native aur; do
+      if [[ "$kind" == "native" ]]; then src="$1"; else src="$2"; fi
+      dest="$PROFILE_PKGS/$layer/needed-$kind.txt"
+      if [[ "$layer" == "company" ]]; then
+        { grep -xFf "$PACKAGE_COMPANY" "$src" || true; } | sort -u > "$dest"
+      else
+        { grep -vxFf "$PACKAGE_COMPANY" "$src" || true; } | sort -u > "$dest"
+      fi
+      log "Needed $kind ($layer): $(wc -l < "$dest")"
+    done
+  done
 }
 
 package_status() {
@@ -443,7 +498,7 @@ package_status() {
     IFS= read -r header < "$PACKAGE_REVIEW_FILE" || true
     decision_col="$(review_column "$header" decision)"
     [[ -n "$decision_col" ]] || decision_col=8
-    printf 'review keep:      %s\n' "$(awk -F'\t' -v c="$decision_col" 'NR>1 && $c ~ /^(yes|y|keep|YES|Y|KEEP)$/ {n++} END {print n+0}' "$PACKAGE_REVIEW_FILE")"
+    printf 'review keep:      %s\n' "$(awk -F'\t' -v c="$decision_col" 'NR>1 && $c ~ /^(yes|y|keep|c|company|YES|Y|KEEP|C|COMPANY)$/ {n++} END {print n+0}' "$PACKAGE_REVIEW_FILE")"
     printf 'review drop:      %s\n' "$(awk -F'\t' -v c="$decision_col" 'NR>1 && $c ~ /^(no|n|drop|NO|N|DROP)$/ {n++} END {print n+0}' "$PACKAGE_REVIEW_FILE")"
     printf 'review undecided: %s\n' "$(awk -F'\t' -v c="$decision_col" 'NR>1 && $c=="" {n++} END {print n+0}' "$PACKAGE_REVIEW_FILE")"
   else
@@ -458,6 +513,15 @@ package_status() {
     printf 'blacklisted:      %s\n' "$(grep -cve '^$' "$PACKAGE_BLACKLIST" || true)"
   else
     printf 'blacklisted:      0\n'
+  fi
+  if layered; then
+    local layer kind
+    for layer in "${LAYERS[@]}"; do
+      for kind in native aur; do
+        printf '%-18s%s\n' "$layer $kind:" "$(wc -l < "$PROFILE_PKGS/$layer/needed-$kind.txt" 2>/dev/null || echo 0)"
+      done
+    done
+    return 0
   fi
   if [[ -f "$NEEDED_NATIVE" ]]; then
     printf 'needed native:    %s\n' "$(wc -l < "$NEEDED_NATIVE")"
@@ -487,22 +551,49 @@ run_packages_command() {
   esac
 }
 
+# One missing name makes pacman reject the whole list, so retry one by one.
+install_each() {
+  local list="$1"
+  shift
+  local pkg
+  local failed=()
+  while IFS= read -r pkg <&3; do
+    [[ -n "$pkg" ]] || continue
+    "$@" -S --needed --noconfirm "$pkg" || failed+=("$pkg")
+  done 3< "$list"
+  [[ "${#failed[@]}" -eq 0 ]] || warn "packages not installed: ${failed[*]}"
+}
+
 install_packages() {
   need_cmd pacman
   init_package_paths
   local native="$NEEDED_NATIVE"
   local foreign="$NEEDED_AUR"
+  local layer
+  if layered; then
+    native="$(mktemp)"
+    foreign="$(mktemp)"
+    for layer in "${LAYERS[@]}"; do
+      layer_selected "$layer" || continue
+      log "Package layer: $layer"
+      cat "$PROFILE_PKGS/$layer/needed-native.txt" >> "$native"
+      cat "$PROFILE_PKGS/$layer/needed-aur.txt" >> "$foreign"
+    done
+  fi
 
   if [[ ! -s "$native" && ! -s "$foreign" ]]; then
     die "needed package lists are empty. Mark packages in $PACKAGE_REVIEW_FILE, then run backup or: ./bootstrap packages apply --profile $PROFILE"
   fi
 
   log "Installing bootstrap tools"
-  sudo_cmd pacman -S --needed --noconfirm git rsync zstd stow openssh thunar xdg-utils python zsh
+  sudo_cmd pacman -S --needed --noconfirm git rsync zstd stow openssh xdg-utils python zsh
+  if [[ "$FILE_MANAGER" == "thunar" ]]; then
+    sudo_cmd pacman -S --needed --noconfirm thunar
+  fi
 
   if [[ -s "$native" ]]; then
     log "Installing needed native packages"
-    sudo_cmd pacman -S --needed --noconfirm - < "$native" || warn "some native packages failed"
+    sudo_cmd pacman -S --needed --noconfirm - < "$native" || install_each "$native" sudo_cmd pacman
   fi
 
   if [[ -s "$foreign" ]]; then
@@ -516,9 +607,10 @@ install_packages() {
       rm -rf "$tmp"
     fi
     log "Installing needed AUR packages"
-    yay -S --needed --noconfirm - < "$foreign" || warn "some AUR packages failed"
+    yay -S --needed --noconfirm - < "$foreign" || install_each "$foreign" yay
   fi
 
-  pacman -Q thunar >/dev/null 2>&1 || die "thunar failed to install"
+  layer_selected base || return 0
+  [[ "$FILE_MANAGER" != "thunar" ]] || pacman -Q thunar >/dev/null 2>&1 || die "thunar failed to install"
   pacman -Q visual-studio-code-bin >/dev/null 2>&1 || die "visual-studio-code-bin failed to install"
 }

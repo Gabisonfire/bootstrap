@@ -69,16 +69,18 @@ resolve_profile() {
     printf '%s\n' "$requested"
     return
   fi
-  if [[ -f "$BOOTSTRAP_ROOT/machines.conf" ]]; then
-    local host profile
+  # The local file maps hosts whose names must stay out of git.
+  local map host profile
+  for map in "$BOOTSTRAP_ROOT/.local/machines.conf" "$BOOTSTRAP_ROOT/machines.conf"; do
+    [[ -f "$map" ]] || continue
     while read -r host profile; do
       [[ -z "$host" || "$host" =~ ^# ]] && continue
       if [[ "$host" == "$BOOTSTRAP_HOST" ]]; then
         printf '%s\n' "$profile"
         return
       fi
-    done < "$BOOTSTRAP_ROOT/machines.conf"
-  fi
+    done < "$map"
+  done
   printf 'home\n'
 }
 
@@ -97,9 +99,26 @@ load_profile() {
   COLD_ROOT="/mnt/cold/backups"
   USE_COLD=1
   KEEP_ARCHIVES=14
+  # Private profiles: strip identifiers, keep no secret snapshots, prompt instead.
+  SANITIZE=0
+  RESTORE_SYSTEM=0
+  FILE_MANAGER=thunar
+  STOW_INCLUDE=()
+  SECRET_PROMPTS=()
+  LOGIN_COMMANDS=()
+  LAYERS=()
+  COMPANY_EXTENSIONS=()
+  COMPANY_SERVICES=()
+  DOTFILES_DIR=""
+  COMPANY_SECRET_PROMPTS=()
+  COMPANY_LOGIN_COMMANDS=()
+  GIT_COMMIT_NAME=""
+  GIT_COMMIT_EMAIL=""
 
   # profile.conf uses $HOME; keep it bound to the real user home.
   HOME="$BOOTSTRAP_HOME"
+  # Live dotfiles of private profiles. Outside every git repo on purpose.
+  LIVE_STOW="$BOOTSTRAP_HOME/.local/share/bootstrap/stow/$PROFILE"
   # shellcheck disable=SC1090
   source "$PROFILE_CONF"
 
@@ -113,6 +132,15 @@ load_profile() {
   SECRETS_DIR="$BOOTSTRAP_ROOT/.local/secrets/$PROFILE"
   BULK_DIR="$BOOTSTRAP_ROOT/.local/bulk/$PROFILE"
   BULK_ARCHIVES="$BOOTSTRAP_ROOT/.local/bulk-archives/$PROFILE"
+  PRIVATE_TERMS="$BOOTSTRAP_ROOT/.local/sanitize/$PROFILE.terms"
+  WITHHELD_DIR="$BOOTSTRAP_ROOT/.local/withheld/$PROFILE"
+  STAGE_DIR="$BOOTSTRAP_ROOT/.local/stage/$PROFILE"
+  LAYER_STATE="$BOOTSTRAP_ROOT/.local/layers/$PROFILE"
+  check_layer
+}
+
+sanitize_enabled() {
+  [[ "${SANITIZE:-0}" == "1" ]]
 }
 
 cold_enabled() {
@@ -146,7 +174,9 @@ ensure_dirs() {
     "$PROFILE_STOW" \
     "$PROFILE_OS" \
     "$PROFILE_KDE" \
-    "$PROFILE_PKGS" \
+    "$PROFILE_PKGS"
+  sanitize_enabled && return 0
+  mkdir -p \
     "$DROP_BACKUP" \
     "$DROP_ARCHIVES" \
     "$SECRETS_DIR" \

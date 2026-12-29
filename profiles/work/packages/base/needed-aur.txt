@@ -1,0 +1,6 @@
+cursor-bin
+flameshot-git
+jsonnet
+kubecolor
+kubectl-neat
+visual-studio-code-bin

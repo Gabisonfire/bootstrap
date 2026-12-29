@@ -1,0 +1,14 @@
+[AC][Display]
+DimDisplayIdleTimeoutSec=-1
+DimDisplayWhenIdle=false
+TurnOffDisplayIdleTimeoutSec=900
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+LidAction=0
+
+[Battery][SuspendAndShutdown]
+LidAction=0
+
+[Inhibitions]
+BlockedInhibitions=firefox:Playing audio

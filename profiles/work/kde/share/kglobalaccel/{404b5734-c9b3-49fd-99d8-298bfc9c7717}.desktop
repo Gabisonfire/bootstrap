@@ -1,0 +1,6 @@
+[Desktop Entry]
+Exec=flameshot gui
+Name=flameshot
+StartupNotify=false
+Type=Application
+X-KDE-GlobalAccel-CommandShortcut=true
