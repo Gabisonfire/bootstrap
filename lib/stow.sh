@@ -172,6 +172,85 @@ scan_symlinks() {
   log "Stow manifest entries: $(wc -l < "$PROFILE_STOW/MANIFEST")"
 }
 
+# Usage: link_tree <stow dir>. Links every package into home, file by file.
+link_tree() {
+  local tree="$1"
+  local src rel live pkg
+  local pkgs=() dirs=()
+  need_cmd stow
+  for pkg in "$tree"/*/; do
+    [[ -d "$pkg" ]] || continue
+    pkgs+=("$(basename "$pkg")")
+    dirs+=("${pkg%/}")
+  done
+  [[ "${#pkgs[@]}" -gt 0 ]] || return 0
+  while IFS= read -r -d '' src; do
+    rel="${src#"$tree"/*/}"
+    live="$BOOTSTRAP_HOME/$rel"
+    [[ "$(readlink -f "$live" 2>/dev/null || true)" == "$src" ]] && continue
+    if [[ -L "$live" ]]; then
+      rm -f "$live"
+    elif [[ -e "$live" ]]; then
+      mv --backup=numbered "$live" "$live.bootstrap-bak"
+    fi
+  done < <(find "${dirs[@]}" -type f -print0)
+  for pkg in "${pkgs[@]}"; do
+    # --no-folding: a linked directory would pull unrelated new files in here.
+    stow --no-folding -d "$tree" -t "$BOOTSTRAP_HOME" -R "$pkg"
+  done
+  log "Linked ${pkgs[*]} from $tree"
+}
+
+# Base files come from the stripped copies. The private dotfiles repo goes
+# last, so its full versions win.
+link_live_stow() {
+  if layer_selected base; then link_tree "$LIVE_STOW"; fi
+  if [[ -n "$DOTFILES_DIR" && -d "$DOTFILES_DIR/.git" ]]; then link_tree "$DOTFILES_DIR"; fi
+}
+
+# The repo URL is prompted: it names the owner.
+setup_private_dotfiles() {
+  [[ -n "$DOTFILES_DIR" ]] || return 0
+  if [[ ! -d "$DOTFILES_DIR/.git" ]]; then
+    local url
+    url="$(prompt_value "Private dotfiles repo URL (empty to skip):")"
+    [[ -n "$url" ]] || { warn "skipped: private dotfiles"; return 0; }
+    git clone "$url" "$DOTFILES_DIR" || { warn "could not clone the private dotfiles"; return 0; }
+    if [[ -d "$DOTFILES_DIR/.git-crypt" ]]; then
+      (cd "$DOTFILES_DIR" && git-crypt unlock) || warn "encrypted files are still locked; import the GPG key, then run git-crypt unlock in $DOTFILES_DIR"
+    fi
+  fi
+  link_live_stow
+  if [[ -e "$BOOTSTRAP_HOME/.config/systemd/user/dotfiles-sync.timer" ]]; then
+    systemctl --user daemon-reload
+    systemctl --user enable --now dotfiles-sync.timer || warn "could not enable dotfiles-sync.timer"
+    # The timer counts from the last run, so it needs a first one.
+    systemctl --user start dotfiles-sync.service || warn "dotfiles sync failed; see journalctl --user -u dotfiles-sync"
+  fi
+}
+
+# Allowlisted capture for private profiles: no symlink discovery.
+capture_stow_includes() {
+  log "Saving allowlisted dotfiles"
+  : > "$PROFILE_STOW/MANIFEST"
+  local rel real
+  for rel in "${STOW_INCLUDE[@]+"${STOW_INCLUDE[@]}"}"; do
+    if [[ ! -e "$BOOTSTRAP_HOME/$rel" ]]; then
+      warn "dotfile missing: $rel"
+      continue
+    fi
+    real="$(readlink -f "$BOOTSTRAP_HOME/$rel")"
+    record_stow_item "$BOOTSTRAP_HOME/$rel" "$real"
+  done
+  if has_extra editors; then
+    backup_editors
+  fi
+  # Column 3 is informational; home paths carry the username.
+  sed -i "s|$BOOTSTRAP_HOME/|~/|g" "$PROFILE_STOW/MANIFEST"
+  sort -u "$PROFILE_STOW/MANIFEST" -o "$PROFILE_STOW/MANIFEST"
+  materialize_stow_tree
+}
+
 # Stow packages must contain real files. Live conversion leaves home links
 # pointing at this tree; copying those links back would make a clone unusable.
 materialize_stow_tree() {
@@ -208,6 +287,19 @@ apply_stow_package() {
 
 apply_stow() {
   local live="${1:-0}"
+  if sanitize_enabled; then
+    if ! layer_selected base; then
+      link_live_stow
+      return 0
+    fi
+    # Live files stay outside git: private lines added later must not land here.
+    log "Copying stripped dotfiles into $LIVE_STOW"
+    install -d -m 700 "$LIVE_STOW"
+    # An existing live file is the full version; never replace it with a stripped one.
+    rsync -a --exclude MANIFEST --ignore-existing "$PROFILE_STOW"/ "$LIVE_STOW"/
+    link_live_stow
+    return 0
+  fi
   need_cmd stow
   log "Applying stow packages into $BOOTSTRAP_HOME"
   local pkg

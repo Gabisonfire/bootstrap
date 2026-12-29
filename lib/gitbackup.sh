@@ -13,14 +13,22 @@ ensure_git_repo() {
       git -C "$BOOTSTRAP_ROOT" remote add origin "$GIT_REMOTE"
     fi
   fi
+  # Repo-local identity, so the global one never lands in commit metadata.
+  if [[ -n "${GIT_COMMIT_EMAIL:-}" ]]; then
+    git -C "$BOOTSTRAP_ROOT" config user.name "$GIT_COMMIT_NAME"
+    git -C "$BOOTSTRAP_ROOT" config user.email "$GIT_COMMIT_EMAIL"
+  fi
 }
 
 git_commit_push() {
+  sanitize_enabled && assert_private_identity
   git -C "$BOOTSTRAP_ROOT" add -A
   if git -C "$BOOTSTRAP_ROOT" diff --cached --quiet; then
     log "Git backup: nothing new to commit"
   else
-    git -C "$BOOTSTRAP_ROOT" commit -m "backup ${PROFILE} ${BOOTSTRAP_HOST} $(date -Iseconds)"
+    local host="$BOOTSTRAP_HOST "
+    sanitize_enabled && host=""
+    git -C "$BOOTSTRAP_ROOT" commit -m "backup ${PROFILE} ${host}$(date -Iseconds)"
   fi
   if git -C "$BOOTSTRAP_ROOT" remote get-url origin >/dev/null 2>&1; then
     log "Pushing to origin ${GIT_BRANCH:-master}"
@@ -41,6 +49,8 @@ install_timer() {
   local unit_dir="$BOOTSTRAP_HOME/.config/systemd/user"
   mkdir -p "$unit_dir"
   copy_file "$BOOTSTRAP_ROOT/systemd/user/bootstrap-backup.service" "$unit_dir/bootstrap-backup.service"
+  # Name the profile: an unmapped hostname would otherwise fall back to home.
+  sed -i "s|^ExecStart=.*|& --profile $PROFILE|" "$unit_dir/bootstrap-backup.service"
   copy_file "$BOOTSTRAP_ROOT/systemd/user/bootstrap-backup.timer" "$unit_dir/bootstrap-backup.timer"
   systemctl --user daemon-reload
   systemctl --user enable --now bootstrap-backup.timer

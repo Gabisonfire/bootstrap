@@ -5,7 +5,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 source "$ROOT/lib/common.sh"
+source "$ROOT/lib/layers.sh"
 source "$ROOT/lib/secrets.sh"
+source "$ROOT/lib/sanitize.sh"
 source "$ROOT/lib/packages.sh"
 source "$ROOT/lib/kde.sh"
 source "$ROOT/lib/os.sh"
@@ -14,22 +16,24 @@ source "$ROOT/lib/extras.sh"
 source "$ROOT/lib/folders.sh"
 source "$ROOT/lib/cold.sh"
 source "$ROOT/lib/gitbackup.sh"
-source "$ROOT/lib/checksum.sh"
 source "$ROOT/lib/backup.sh"
 source "$ROOT/lib/install.sh"
 
 usage() {
   cat <<'EOF'
 Usage:
-  bootstrap backup  [--profile home|work] [--git] [--cold] [--live-stow] [--skip-checksum]
-  bootstrap install [--profile home|work] [--skip-checksum]
-  bootstrap verify  [--profile home|work] [--skip-checksum]
-  bootstrap stow    [--profile home|work] [--live]
+  bootstrap backup  [--profile home|work] [--git] [--cold] [--live-stow]
+  bootstrap install [--profile home|work] [--layer base|company]
+  bootstrap stow    [--profile home|work] [--live] [--layer base|company]
   bootstrap packages [report|review|apply|status] [--profile home|work]
+  bootstrap packages install [--profile home|work] [--layer base|company]
+  bootstrap scan    [--profile work]
+  bootstrap secrets [--profile work] [--layer base|company]
   bootstrap timer   [--profile home|work]
   bootstrap status  [--profile home|work]
 
 Profiles live in profiles/<name>/profile.conf.
+Layers split the work profile; without --layer, both are applied.
 The machine hostname selects the default profile via machines.conf.
 EOF
 }
@@ -38,10 +42,10 @@ cmd="${1:-}"
 shift || true
 
 PROFILE_ARG=""
+LAYER=""
 DO_GIT=0
 DO_COLD=0
 DO_LIVE=0
-SKIP_CHECKSUM=0
 PACKAGES_SUB="status"
 
 if [[ "$cmd" == "packages" && $# -gt 0 && "$1" != --* ]]; then
@@ -52,34 +56,37 @@ fi
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --profile) PROFILE_ARG="${2:-}"; shift 2 ;;
+    --layer) LAYER="${2:-}"; [[ -n "$LAYER" ]] || die "--layer needs a name"; shift 2 ;;
     --git) DO_GIT=1; shift ;;
     --cold) DO_COLD=1; shift ;;
     --live|--live-stow) DO_LIVE=1; shift ;;
-    --skip-checksum) SKIP_CHECKSUM=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown argument: $1" ;;
   esac
 done
 
+if [[ -n "$LAYER" ]]; then
+  case "$cmd:$PACKAGES_SUB" in
+    install:*|secrets:*|stow:*|packages:install) ;;
+    *) die "--layer works with install, stow, secrets and packages install" ;;
+  esac
+fi
+
 case "$cmd" in
   backup)
     load_profile "$PROFILE_ARG"
-    run_backup "$DO_GIT" "$DO_COLD" "$DO_LIVE" "$SKIP_CHECKSUM"
+    run_backup "$DO_GIT" "$DO_COLD" "$DO_LIVE"
     ;;
   install)
     load_profile "$PROFILE_ARG"
-    run_install "$SKIP_CHECKSUM"
-    ;;
-  verify)
-    load_profile "$PROFILE_ARG"
-    if [[ "$SKIP_CHECKSUM" == "1" ]]; then
-      log "Skipping repository checksum verification"
-    else
-      verify_repo_checksums pull
-    fi
+    run_install
     ;;
   stow)
     load_profile "$PROFILE_ARG"
+    if sanitize_enabled; then
+      link_live_stow
+      exit 0
+    fi
     ensure_dirs
     if [[ "$DO_LIVE" == "1" ]]; then
       convert_live_stow
@@ -90,8 +97,26 @@ case "$cmd" in
     ;;
   packages)
     load_profile "$PROFILE_ARG"
+    if [[ "$PACKAGES_SUB" == "install" ]]; then
+      require_user
+      install_packages
+      exit 0
+    fi
     ensure_dirs
+    begin_private_stage
     run_packages_command "$PACKAGES_SUB"
+    publish_private_stage packages
+    ;;
+  secrets)
+    load_profile "$PROFILE_ARG"
+    require_user
+    sanitize_enabled || die "profile $PROFILE restores secrets during install"
+    prompt_profile_secrets
+    ;;
+  scan)
+    load_profile "$PROFILE_ARG"
+    sanitize_enabled || die "profile $PROFILE has no private term list"
+    assert_no_private_data
     ;;
   timer)
     load_profile "$PROFILE_ARG"

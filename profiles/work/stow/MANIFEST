@@ -1,0 +1,15 @@
+bash_profile	.bash_profile	~/.bash_profile
+config	.config/flameshot/flameshot.ini	~/.config/flameshot/flameshot.ini
+editors	.config/Code/User/keybindings.json	~/.config/Code/User/keybindings.json
+editors	.config/Code/User/settings.json	~/.config/Code/User/settings.json
+editors	.config/Code/User/snippets	~/.config/Code/User/snippets
+editors	.config/Cursor/User/keybindings.json	~/.config/Cursor/User/keybindings.json
+editors	.config/Cursor/User/settings.json	~/.config/Cursor/User/settings.json
+editors	.config/Cursor/User/snippets	~/.config/Cursor/User/snippets
+git	.gitconfig	~/.gitconfig
+oh-my-zsh	.oh-my-zsh/custom	~/.oh-my-zsh/custom
+shell	.bashrc	~/.bashrc
+shell	.config/starship.toml	~/Documents/dotfiles/starship/.config/starship.toml
+shell	.zprofile	~/.zprofile
+shell	.zshrc	~/Documents/dotfiles/zsh/.zshrc
+wezterm.lua	.wezterm.lua	~/.wezterm.lua

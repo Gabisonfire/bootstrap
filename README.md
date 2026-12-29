@@ -5,7 +5,7 @@ Rebuild or refresh an Arch-based KDE Plasma machine from this folder.
 Two profiles:
 
 - `profiles/home` — this PC (`gab-pc`)
-- `profiles/work` — stub, fill in later
+- `profiles/work` — work machine, stripped of private data; see `profiles/work/README.md`
 
 The hostname map is `machines.conf`.
 
@@ -17,7 +17,7 @@ System settings are small and go into this git repo:
 - `fstab`, hostname, locale, sshd, SDDM, GRUB, mkinitcpio, enabled systemd units, user crontab
 - Explicit pacman packages and AUR/foreign packages, plus curated needed lists for install
 - Folders listed in `profile.conf`
-- User symlinks, rewritten as a GNU Stow tree under `profiles/<name>/stow`. Backup writes `CHECKSUMS` for every repo file and verifies it; clone and install run the same check. If Cursor rewrites the stowed `settings.json` after a pull, verify warns and still accepts the pulled git content.
+- User symlinks, rewritten as a GNU Stow tree under `profiles/<name>/stow`
 - Home extras: shell dotfiles, look-and-feel, custom `~/.local/bin` scripts
 - oh-my-zsh, installed into `~/.oh-my-zsh` when the saved `.zshrc` uses it
 - Thunar, installed and set as the default file manager, with `Meta+E` bound to Thunar and the Dolphin `Meta+E` shortcut removed
@@ -40,7 +40,7 @@ Install keeps the fresh `/` and `/boot/efi` entries, then asks before adding the
 
 If local or cold secret storage is available after that, SSH keys and kube/aws/gnupg are restored from it. If storage is missing, install prompts for those secrets instead.
 
-The work profile sets `USE_COLD=0` and does not use the home NAS.
+The work profile sets `USE_COLD=0` and `SANITIZE=1`: it stores no secrets at all, and install prompts for each one.
 
 Secrets stay in `bootstrap/.local/secrets` and, when cold storage is mounted, `/mnt/cold/backups/<host>/<profile>/secrets`.
 
@@ -69,10 +69,6 @@ cd ~/Documents/bootstrap
 # Fresh OS (Arch + KDE already installed)
 ./bootstrap install --profile home
 
-# Skip checksum write/verify when needed
-./bootstrap backup --profile home --skip-checksum
-./bootstrap install --profile home --skip-checksum
-
 # Daily timer
 ./bootstrap timer --profile home
 ```
@@ -81,8 +77,7 @@ cd ~/Documents/bootstrap
 
 1. Install Arch (or EndeavourOS) with KDE Plasma, a user, NetworkManager, and sudo.
 2. Install `git`, clone this repo to `~/Documents/bootstrap`.
-3. Run `./bootstrap verify --profile home`. Stow package folders hold dotfiles, so `ls` looks empty unless you use `ls -A`. Verify checks `CHECKSUMS` and that those package files are present. A local Cursor rewrite of the stowed `settings.json` is reported as a warning when the pulled git file still matches. Pass `--skip-checksum` to bypass that check.
-4. Run `./bootstrap install --profile home`. Install also clones oh-my-zsh, sets the login shell to `zsh` when the saved `.zshrc` needs it, installs Thunar, and sets Thunar as the default file manager. Pass `--skip-checksum` to install without verifying `CHECKSUMS`.
+3. Run `./bootstrap install --profile home`. Install also clones oh-my-zsh, sets the login shell to `zsh` when the saved `.zshrc` needs it, installs Thunar, and sets Thunar as the default file manager.
 5. Confirm the saved `/mnt` mounts and enter `~/.secure` when prompted so cold storage can mount.
 6. Re-login so the new `zsh` login shell and Plasma settings take effect.
 
@@ -108,6 +103,8 @@ Generate the review list with:
 - blank — keep it for now, and show it again on the next review
 
 The next `backup` or `packages report` moves approved packages onto `profiles/<name>/packages/whitelist.txt` and dropped packages onto `blacklist.txt`, hides both from later reviews, and rewrites the needed lists. Remove a name from those lists if you want that package back in the review. `packages apply` does the needed-list rebuild without a full backup.
+
+The work profile splits its needed lists into `packages/base/` and `packages/company/`, installable separately with `--layer`; see `profiles/work/README.md`.
 
 When a backup adds packages to `review.tsv`, it sends a desktop notification listing the new names.
 

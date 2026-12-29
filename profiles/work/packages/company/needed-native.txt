@@ -1,0 +1,14 @@
+amd-ucode
+argocd
+aws-cli-v2
+cilium-cli
+docker-buildx
+git-crypt
+google-cloud-cli
+lib32-vulkan-radeon
+logcli
+stern
+tflint
+vault
+velero
+vulkan-radeon

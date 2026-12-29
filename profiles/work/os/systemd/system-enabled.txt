@@ -1,0 +1,15 @@
+avahi-daemon.service
+bluetooth.service
+getty@.service
+NetworkManager-dispatcher.service
+NetworkManager-wait-online.service
+NetworkManager.service
+power-profiles-daemon.service
+sddm.service
+systemd-timesyncd.service
+vpnagentd.service
+warp-svc.service
+avahi-daemon.socket
+systemd-userdbd.socket
+remote-fs.target
+fstrim.timer

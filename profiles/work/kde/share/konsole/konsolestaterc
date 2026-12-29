@@ -1,0 +1,20 @@
+[MainWindow]
+1920x1200 screen: Height=792
+1920x1200 screen: Width=1534
+1920x1200 screen: Window-Maximized=true
+1920x1200 screen: XPosition=393
+1920x1200 screen: YPosition=311
+2 screens: Height=592
+2 screens: Width=1133
+2 screens: Window-Maximized=true
+2 screens: XPosition=1153
+2 screens: YPosition=431
+3 screens: Height=592
+3 screens: Width=1133
+3 screens: Window-Maximized=true
+3 screens: XPosition=0
+3 screens: YPosition=0
+DP-1-2.1.5 HDMI-1-0 eDP-1=DP-1-2.1.5
+DP-1-2.1.5 eDP-1=DP-1-2.1.5
+State=AAAA/wAAAAD9AAAAAQAAAAAAAAAAAAAAAPwCAAAAAvsAAAAiAFEAdQBpAGMAawBDAG8AbQBtAGEAbgBkAHMARABvAGMAawAAAAAA/////wAAAWoA////+wAAABwAUwBTAEgATQBhAG4AYQBnAGUAcgBEAG8AYwBrAAAAAAD/////AAABBwD///8AAARtAAACUAAAAAQAAAAEAAAACAAAAAj8AAAAAQAAAAMAAAACAAAAFgBtAGEAaQBuAFQAbwBvAGwAQgBhAHIAAAAAAP////8AAAAAAAAAAAAAABwAcwBlAHMAcwBpAG8AbgBUAG8AbwBsAGIAYQByAAAAAAAAAAH7AAAAAAAAAAA=
+eDP-1=eDP-1
