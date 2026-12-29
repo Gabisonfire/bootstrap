@@ -6,7 +6,7 @@ Rebuilds the work machine (EndeavourOS + KDE Plasma) without storing anything th
 
 ```bash
 ./bootstrap backup --profile work         # capture, strip, check
-./bootstrap backup --profile work --git   # same, then commit and push to the work branch
+./bootstrap backup --profile work --git   # same, then commit and push to master
 ./bootstrap scan --profile work           # check what git would commit
 ```
 
@@ -69,7 +69,7 @@ All are lost with the disk. Keep a copy in the password manager.
 ## Install
 
 ```bash
-git clone -b work git@github.com:Gabisonfire/bootstrap.git ~/Documents/bootstrap
+git clone git@github.com:Gabisonfire/bootstrap.git ~/Documents/bootstrap
 cd ~/Documents/bootstrap
 ./bootstrap install --profile work
 ./bootstrap secrets --profile work   # rerun only the prompts

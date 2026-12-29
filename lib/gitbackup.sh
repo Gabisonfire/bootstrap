@@ -31,8 +31,20 @@ git_commit_push() {
     git -C "$BOOTSTRAP_ROOT" commit -m "backup ${PROFILE} ${host}$(date -Iseconds)"
   fi
   if git -C "$BOOTSTRAP_ROOT" remote get-url origin >/dev/null 2>&1; then
-    log "Pushing to origin ${GIT_BRANCH:-master}"
-    git -C "$BOOTSTRAP_ROOT" push -u origin "HEAD:${GIT_BRANCH:-master}" \
+    local branch="${GIT_BRANCH:-master}"
+    # Home and work machines both push master: land on the latest remote first.
+    if git -C "$BOOTSTRAP_ROOT" ls-remote --exit-code origin "refs/heads/$branch" >/dev/null 2>&1; then
+      if git -C "$BOOTSTRAP_ROOT" fetch -q origin "$branch" \
+        && ! git -C "$BOOTSTRAP_ROOT" merge-base --is-ancestor FETCH_HEAD HEAD; then
+        git -C "$BOOTSTRAP_ROOT" rebase FETCH_HEAD || {
+          git -C "$BOOTSTRAP_ROOT" rebase --abort
+          warn "rebase onto origin/$branch failed; local commit kept, push skipped"
+          return 0
+        }
+      fi
+    fi
+    log "Pushing to origin $branch"
+    git -C "$BOOTSTRAP_ROOT" push -u origin "HEAD:$branch" \
       || warn "git push failed; local commit kept"
   else
     warn "no git remote configured"

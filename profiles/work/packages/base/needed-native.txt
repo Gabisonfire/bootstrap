@@ -8,8 +8,8 @@ docker
 downgrade
 firefox
 git
-git-lfs
 github-cli
+git-lfs
 helm
 htop
 jq

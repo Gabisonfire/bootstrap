@@ -3,4 +3,5 @@ xdg-user-dirs.service
 p11-kit-server.socket
 pipewire-pulse.socket
 pipewire.socket
+bootstrap-backup.timer
 dotfiles-sync.timer
