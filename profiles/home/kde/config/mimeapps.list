@@ -97,6 +97,7 @@ x-scheme-handler/signalcaptcha=signal-desktop.desktop;signal.desktop;
 image/gif=com.google.Chrome.desktop;
 x-scheme-handler/recomplauncher=recomplauncher-handler.desktop;
 x-scheme-handler/discord-424004941485572097=discord-424004941485572097.desktop
+audio/midi=net.sourceforge.dmidiplayer.desktop;vlc.desktop;
 
 [Default Applications]
 application/gzip=org.kde.ark.desktop;

@@ -90,7 +90,7 @@ tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"wi
 
 [Tiling][b38dc4d8-8110-40bd-9bd3-a08309cbdf12][bd0eef10-1514-4cde-a22c-661ad202283e]
 padding=4
-tiles={"layoutDirection":"horizontal","tiles":[{"width":0.641015625},{"width":0.358984375}]}
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.6232421874999999},{"width":0.37675781250000007}]}
 
 [Tiling][b38dc4d8-8110-40bd-9bd3-a08309cbdf12][d9bd20dc-ec6d-44e5-a74b-63be613054e0]
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}

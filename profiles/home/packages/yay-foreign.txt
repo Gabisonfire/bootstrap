@@ -10,6 +10,7 @@ cheese
 cnijfilter2
 cursor-bin
 d-feet
+dmidiplayer
 dotnet-runtime-6.0
 dotnet-sdk-6.0
 dotnet-sdk-7.0

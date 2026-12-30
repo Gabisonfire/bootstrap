@@ -3,6 +3,7 @@ amf-amdgpu-pro
 arc-gtk-theme-eos
 cheese
 cursor-bin
+dmidiplayer
 endeavouros-keyring
 endeavouros-mirrorlist
 endeavouros-theming

@@ -65,6 +65,7 @@ dialog
 diffutils
 discover
 dmidecode
+dmidiplayer
 dmraid
 dnsmasq
 docker
