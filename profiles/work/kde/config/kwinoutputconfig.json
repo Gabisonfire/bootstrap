@@ -157,7 +157,7 @@
                 "brightness": 1,
                 "colorPowerTradeoff": "PreferEfficiency",
                 "colorProfileSource": "sRGB",
-                "connectorName": "DP-10",
+                "connectorName": "DP-11",
                 "detectedDdcCi": true,
                 "edidHash": "a53ada3a2dce178a594865542a1cd8a7",
                 "edidIdentifier": "SAM 29648 810635603 33 2024 0",
